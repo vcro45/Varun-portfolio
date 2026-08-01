@@ -1,7 +1,7 @@
 # Personal Portfolio Website
 
-A single-page portfolio for Varun — a CS undergrad building AI-powered apps and
-secure systems. The site uses a hacker / matrix-terminal aesthetic: a fake boot
+A single-page portfolio of me(Varun) — a CS undergrad building AI-powered apps and
+secure systems. The site uses a matrix-terminal aesthetic: a fake boot
 sequence, matrix rain, ambient generative audio, and scroll-driven motion.
 
 It is fully static — no build step, no framework, no dependencies to install.
