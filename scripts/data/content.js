@@ -101,7 +101,7 @@ export const heroStats = [
 ];
 
 export const contactLinks = [
-  { label: 'Resume', href: './assets/SWE.pdf' },
+  { label: 'Resume', href: '/resume', newTab: true },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/varunc4545' },
   { label: 'Email', href: 'mailto:cvarun4545@gmail.com' },
 ];

@@ -4,17 +4,63 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Resume - Varun</title>
-  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #050505;
+      color: #00ff41;
+      font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .term { font-size: 0.95rem; line-height: 2; }
+    .dim { color: rgba(0, 255, 65, 0.55); }
+    .cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 1em;
+      background: #00ff41;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    a { color: #39ff14; }
+  </style>
 </head>
 <body>
+  <div class="term">
+    <div>$ open resume.pdf</div>
+    <div class="dim">decrypting<span class="cursor"></span></div>
+    <noscript><a href="/assets/VCRES1.pdf">Open resume</a></noscript>
+  </div>
+
   <script>
-    // Track resume download event
-    if (window.va) {
-      window.va('event', { name: 'resume_download' });
-    }
-    
-    // Redirect to resume PDF
-    window.location.href = '/assets/SWE.pdf';
+    // Queue stub: events fired before the analytics script loads are buffered
+    // in window.vaq and flushed by the script once it arrives.
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('event', { name: 'resume_view' });
+
+    (function () {
+      var done = false;
+      var go = function () {
+        if (done) return;
+        done = true;
+        window.location.replace('/assets/VCRES1.pdf');
+      };
+
+      var s = document.createElement('script');
+      s.src = '/_vercel/insights/script.js';
+      s.defer = true;
+      // The pageview beacon uses sendBeacon, which survives navigation —
+      // a short grace period after load is enough.
+      s.onload = function () { setTimeout(go, 400); };
+      s.onerror = go; // blocked or local dev: skip straight to the PDF
+      document.head.appendChild(s);
+
+      setTimeout(go, 2500);
+    })();
   </script>
 </body>
 </html>

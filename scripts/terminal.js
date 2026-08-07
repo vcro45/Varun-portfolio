@@ -652,7 +652,7 @@ const renderContactLinks = () => {
     const a = document.createElement('a');
     a.href = link.href;
     a.textContent = link.label.toLowerCase();
-    a.target = link.href.startsWith('http') ? '_blank' : '_self';
+    a.target = link.newTab || link.href.startsWith('http') ? '_blank' : '_self';
     if (a.target === '_blank') a.rel = 'noreferrer noopener';
     container.appendChild(a);
   });

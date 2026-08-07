@@ -62,8 +62,12 @@ needing a literal interactive terminal.
   containers in `index.html`. Add/edit content there only.
 - **No build.** Static files; GSAP loaded via CDN. `vercel.json` sets
   `framework: null`.
-- **`/resume`** is a tiny HTML redirect that fires a `resume_download`
-  analytics event before sending the user to `assets/SWE.pdf`.
+- **`/resume`** is the resume-tracking funnel: every resume button links here
+  (never directly to the PDF). The page shows a brief terminal-style
+  "decrypting" interstitial, loads Vercel Analytics via a queue stub
+  (`window.va`/`window.vaq`) so the `/resume` pageview and `resume_view` event
+  reliably send, then redirects to `assets/VCRES1.pdf`. Pageviews of `/resume`
+  in the Vercel dashboard are the resume-view counter.
 
 ## Accessibility / Performance
 

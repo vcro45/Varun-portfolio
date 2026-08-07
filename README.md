@@ -19,9 +19,10 @@ Open `index.html` and it runs.
 
 ## Project Structure
 
-```
+```text
 index.html              Page markup + section containers
-resume/index.html       /resume route — fires analytics event, redirects to the PDF
+resume/index.html       /resume route — all resume buttons funnel here; logs an
+                        analytics pageview + event, then redirects to the PDF
 styles/terminal.css     All styling, animations, and responsive rules
 scripts/terminal.js     Boot sequence, audio engine, matrix rain, GSAP, rendering
 scripts/data/content.js Single source of truth for all page content
