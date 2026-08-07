@@ -480,40 +480,52 @@ const initMatrixRain = () => {
   if (!canvas) return;
   
   const ctx = canvas.getContext('2d');
-  
-  const resize = () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  };
-  resize();
-  window.addEventListener('resize', resize);
-  
   const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]|/\\+=_-*&^%$#@!';
   const charArray = chars.split('');
   const fontSize = 14;
-  const columns = Math.floor(canvas.width / fontSize);
-  const drops = Array(columns).fill(1);
-  
-  const draw = () => {
-    ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    ctx.font = `${fontSize}px JetBrains Mono, monospace`;
-    
-    for (let i = 0; i < drops.length; i++) {
-      const char = charArray[Math.floor(Math.random() * charArray.length)];
-      const opacity = Math.random() * 0.5 + 0.1;
-      ctx.fillStyle = `rgba(0, 255, 65, ${opacity})`;
-      ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-      
-      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-        drops[i] = 0;
-      }
-      drops[i]++;
+  const drops = [];
+
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    // Match the stream count to the new width, keeping existing streams
+    // mid-fall; new columns start at random heights so they blend in.
+    const columns = Math.floor(canvas.width / fontSize);
+    while (drops.length < columns) {
+      drops.push(Math.floor(Math.random() * (canvas.height / fontSize)));
     }
+    drops.length = columns;
   };
-  
-  setInterval(draw, 50);
+  resize();
+  window.addEventListener('resize', resize);
+
+  const frameInterval = 50; // ms between redraws (~20fps)
+  let lastFrame = 0;
+
+  const draw = (now) => {
+    if (now - lastFrame >= frameInterval) {
+      lastFrame = now;
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.font = `${fontSize}px JetBrains Mono, monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const char = charArray[Math.floor(Math.random() * charArray.length)];
+        const opacity = Math.random() * 0.5 + 0.1;
+        ctx.fillStyle = `rgba(0, 255, 65, ${opacity})`;
+        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    requestAnimationFrame(draw);
+  };
+
+  requestAnimationFrame(draw);
 };
 
 // ===================== RENDER FUNCTIONS =====================

@@ -74,11 +74,11 @@ needing a literal interactive terminal.
 - `prefers-reduced-motion` kills animations and hides the heaviest decorative
   layers (scanlines, grid, orbs).
 - Custom cursor and tilt are gated to fine pointers.
-- Matrix rain runs on a throttled interval; keep an eye on it if adding more
-  canvas work.
+- Matrix rain runs on a `requestAnimationFrame` loop throttled to ~20fps, so
+  it pauses automatically while the tab is hidden; the column count recomputes
+  on resize.
 
 ## Possible Next Steps
 
 - Project case-study detail pages / modals.
-- Lazy-init or pause the matrix canvas when offscreen / tab hidden.
 - Keyboard navigation pass for the nav pill and skip-to-content.
