@@ -6,11 +6,12 @@ const qsa = (selector) => Array.from(document.querySelectorAll(selector));
 
 // ===================== AMBIENT SOUND SYSTEM =====================
 const SoundSystem = {
-  enabled: true,
+  enabled: false,
   audioContext: null,
   isPlaying: false,
   nodes: [],
   masterGain: null,
+  stopTimer: null,
   
   init() {
     if (this.audioContext) return; // Already initialized
@@ -52,9 +53,25 @@ const SoundSystem = {
   },
   
   startAmbient() {
-    if (this.isPlaying || !this.audioContext) return;
+    if (!this.audioContext) return;
+
+    // A fade-out may still be in flight from a recent stop; its nodes are
+    // alive, so cancel the pending teardown and ramp the volume back up.
+    if (this.stopTimer) {
+      clearTimeout(this.stopTimer);
+      this.stopTimer = null;
+      if (this.audioContext.state === 'suspended') {
+        this.audioContext.resume();
+      }
+      this.masterGain.gain.cancelScheduledValues(this.audioContext.currentTime);
+      this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, this.audioContext.currentTime);
+      this.masterGain.gain.linearRampToValueAtTime(1, this.audioContext.currentTime + 2);
+      return;
+    }
+
+    if (this.isPlaying) return;
     this.isPlaying = true;
-    
+
     // Resume context if suspended
     if (this.audioContext.state === 'suspended') {
       this.audioContext.resume();
@@ -242,7 +259,8 @@ const SoundSystem = {
     this.masterGain.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + 1);
     
     // Stop all nodes after fade
-    setTimeout(() => {
+    this.stopTimer = setTimeout(() => {
+      this.stopTimer = null;
       this.nodes.forEach(node => {
         try { node.stop(); } catch(e) {}
       });
@@ -544,9 +562,15 @@ const renderHeroStats = () => {
 const initTaglineAnimation = () => {
   const taglineText = qs('.tagline-text');
   const taglineAccent = qs('.tagline-accent');
-  
+
   if (!taglineText || !taglineAccent) return;
-  
+
+  // The spans still hold the full text (invisible, but occupying space), so
+  // the paragraph is already at its final height. Lock that height in before
+  // clearing, so typing never pushes the content below it down line by line.
+  const tagline = qs('.hero-tagline');
+  if (tagline) tagline.style.minHeight = `${tagline.offsetHeight}px`;
+
   const text1 = taglineText.textContent;
   const text2 = taglineAccent.textContent;
   
@@ -586,7 +610,12 @@ const initTaglineAnimation = () => {
       // Fade out cursor after typing completes
       setTimeout(() => {
         cursor.classList.add('fade-out');
-        setTimeout(() => cursor.remove(), 500);
+        setTimeout(() => {
+          cursor.remove();
+          // Full text is in place now; release the height lock so
+          // later window resizes reflow naturally.
+          if (tagline) tagline.style.minHeight = '';
+        }, 500);
       }, 1000);
     }
   };
