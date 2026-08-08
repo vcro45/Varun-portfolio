@@ -1,8 +1,9 @@
 // Terminal Theme v2 — Matrix Background + GSAP 3D Scroll Animations + Boot Sequence + Sound
-import { experience, projects, techStack, quickFacts, heroStats, contactLinks } from './data/content.js';
+import { experience, projects, techStack, quickFacts, heroStats, contactLinks, githubUsername } from './data/content.js';
 
 const qs = (selector) => document.querySelector(selector);
-const qsa = (selector) => Array.from(document.querySelectorAll(selector));
+const qsa = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ===================== AMBIENT SOUND SYSTEM =====================
 const SoundSystem = {
@@ -39,6 +40,15 @@ const SoundSystem = {
     }
   },
   
+  // Call from a real user gesture: resumes a suspended context so audio
+  // actually plays (contexts created pre-gesture start suspended).
+  unlock() {
+    if (!this.audioContext) return;
+    if (this.audioContext.state === 'suspended') {
+      this.audioContext.resume();
+    }
+  },
+  
   toggle() {
     this.enabled = !this.enabled;
     localStorage.setItem('soundEnabled', this.enabled);
@@ -46,6 +56,7 @@ const SoundSystem = {
     if (btn) btn.classList.toggle('muted', !this.enabled);
     
     if (this.enabled) {
+      this.unlock();
       this.startAmbient();
     } else {
       this.stopAmbient();
@@ -60,9 +71,7 @@ const SoundSystem = {
     if (this.stopTimer) {
       clearTimeout(this.stopTimer);
       this.stopTimer = null;
-      if (this.audioContext.state === 'suspended') {
-        this.audioContext.resume();
-      }
+      this.unlock();
       this.masterGain.gain.cancelScheduledValues(this.audioContext.currentTime);
       this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, this.audioContext.currentTime);
       this.masterGain.gain.linearRampToValueAtTime(1, this.audioContext.currentTime + 2);
@@ -320,6 +329,20 @@ const initBootSequence = () => {
   
   if (!bootScreen) return Promise.resolve();
   
+  // Reduced motion: show final state briefly, no staged sequence
+  if (REDUCED_MOTION) {
+    return new Promise((resolve) => {
+      bootLines.forEach((line) => line.classList.add('visible'));
+      progressFill.style.width = '100%';
+      percentText.textContent = '100%';
+      setTimeout(() => {
+        bootScreen.classList.add('hidden');
+        document.body.classList.remove('loading');
+        resolve();
+      }, 400);
+    });
+  }
+  
   return new Promise((resolve) => {
     let progress = 0;
     const totalDuration = 3000;
@@ -377,6 +400,55 @@ const initBootSequence = () => {
   });
 };
 
+// ===================== SECTION TRACKING =====================
+// One deterministic source of truth for "which section am I in", shared by the
+// nav highlight and the scroll pill. Replaces narrow IntersectionObserver bands,
+// which could be skipped entirely on fast scroll (experience never lighting up).
+const SECTION_IDS = ['top', 'work', 'projects', 'stack', 'about', 'contact'];
+const sectionListeners = [];
+let activeSectionId = null;
+
+const onSectionChange = (fn) => {
+  sectionListeners.push(fn);
+  if (activeSectionId) fn(activeSectionId);
+};
+
+const initSectionTracking = () => {
+  const compute = () => {
+    const line = window.innerHeight * 0.4; // reference line 40% down the viewport
+    let active = null;
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= line) active = id; // last one past the line
+    });
+    // A short final section may never cross the line — pin it at the page bottom
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (atBottom) {
+      const present = SECTION_IDS.filter((id) => document.getElementById(id));
+      if (present.length) active = present[present.length - 1];
+    }
+    return active || SECTION_IDS[0];
+  };
+  
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const next = compute();
+    if (next === activeSectionId) return;
+    activeSectionId = next;
+    sectionListeners.forEach((fn) => fn(next));
+  };
+  
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+};
+
 // ===================== SCROLL PROGRESS BAR =====================
 const initScrollProgress = () => {
   const progressFill = qs('.scroll-bar-fill');
@@ -386,11 +458,10 @@ const initScrollProgress = () => {
   if (!progressFill) return;
   
   let ticking = false;
-  let currentSection = 'init_varun.exe';
   
   // Map section IDs to filenames
   const sectionFilenames = {
-    'top': 'init_varun.exe',
+    'top': 'portfolio.exe',
     'work': 'experience.log',
     'projects': 'projects.bin',
     'stack': 'stack.json',
@@ -398,29 +469,8 @@ const initScrollProgress = () => {
     'contact': 'contact.sh'
   };
   
-  // Use IntersectionObserver for reliable section detection
-  const observerOptions = {
-    root: null,
-    rootMargin: '-40% 0px -55% 0px', // Trigger when section is in middle 5% of viewport
-    threshold: 0
-  };
-  
-  const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const sectionId = entry.target.id;
-        if (sectionFilenames[sectionId]) {
-          currentSection = sectionFilenames[sectionId];
-          if (filenameEl) filenameEl.textContent = currentSection;
-        }
-      }
-    });
-  }, observerOptions);
-  
-  // Observe all sections
-  Object.keys(sectionFilenames).forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) sectionObserver.observe(el);
+  onSectionChange((id) => {
+    if (filenameEl && sectionFilenames[id]) filenameEl.textContent = sectionFilenames[id];
   });
   
   const updateProgress = () => {
@@ -445,6 +495,7 @@ const initScrollProgress = () => {
 
 // ===================== DECRYPT ANIMATION =====================
 const initDecryptEffect = () => {
+  if (REDUCED_MOTION) return;
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*';
   
   const scrambleText = (element, originalText, duration = 500) => {
@@ -471,23 +522,14 @@ const initDecryptEffect = () => {
     }, interval);
   };
   
-  // Add decrypt effect to project cards
-  qsa('.project-card').forEach((card) => {
-    const title = card.querySelector('h3');
-    const description = card.querySelector('.body-text');
-    
-    if (!title || !description) return;
-    
-    const originalTitle = title.textContent;
-    const originalDesc = description.textContent;
+  // Decrypt project titles on first hover
+  qsa('.ps-title').forEach((titleEl) => {
+    const original = titleEl.textContent;
     let hasPlayed = false;
-    
-    card.addEventListener('mouseenter', () => {
+    titleEl.addEventListener('mouseenter', () => {
       if (hasPlayed) return;
       hasPlayed = true;
-
-      scrambleText(title, originalTitle, 400);
-      scrambleText(description, originalDesc, 600);
+      scrambleText(titleEl, original, 350);
     });
   });
 };
@@ -495,55 +537,71 @@ const initDecryptEffect = () => {
 // ===================== MATRIX RAIN BACKGROUND =====================
 const initMatrixRain = () => {
   const canvas = qs('#matrix-bg');
-  if (!canvas) return;
+  if (!canvas || REDUCED_MOTION) return;
   
   const ctx = canvas.getContext('2d');
-  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]|/\\+=_-*&^%$#@!';
-  const charArray = chars.split('');
   const fontSize = 14;
-  const drops = [];
-
+  let columns = 0;
+  let drops = [];
+  
   const resize = () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    // Match the stream count to the new width, keeping existing streams
-    // mid-fall; new columns start at random heights so they blend in.
-    const columns = Math.floor(canvas.width / fontSize);
-    while (drops.length < columns) {
-      drops.push(Math.floor(Math.random() * (canvas.height / fontSize)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Keep existing drops; seed new columns when the viewport widens
+    const next = Math.floor(window.innerWidth / fontSize);
+    for (let i = columns; i < next; i++) {
+      drops[i] = Math.floor(Math.random() * (window.innerHeight / fontSize));
     }
-    drops.length = columns;
+    drops.length = next;
+    columns = next;
   };
   resize();
   window.addEventListener('resize', resize);
-
-  const frameInterval = 50; // ms between redraws (~20fps)
-  let lastFrame = 0;
-
-  const draw = (now) => {
-    if (now - lastFrame >= frameInterval) {
-      lastFrame = now;
-      ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.font = `${fontSize}px JetBrains Mono, monospace`;
-
-      for (let i = 0; i < drops.length; i++) {
-        const char = charArray[Math.floor(Math.random() * charArray.length)];
-        const opacity = Math.random() * 0.5 + 0.1;
-        ctx.fillStyle = `rgba(0, 255, 65, ${opacity})`;
-        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i]++;
-      }
-    }
-    requestAnimationFrame(draw);
+  
+  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>{}[]|/\\+=_-*&^%$#@!';
+  const charArray = chars.split('');
+  
+  let running = true;
+  window.__matrixControl = {
+    set(on) {
+      running = on;
+      canvas.style.opacity = on ? '' : '0';
+    },
+    get() { return running; }
   };
-
-  requestAnimationFrame(draw);
+  
+  const draw = () => {
+    ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    
+    ctx.font = `${fontSize}px JetBrains Mono, monospace`;
+    
+    for (let i = 0; i < drops.length; i++) {
+      const char = charArray[Math.floor(Math.random() * charArray.length)];
+      const opacity = Math.random() * 0.5 + 0.1;
+      ctx.fillStyle = `rgba(0, 255, 65, ${opacity})`;
+      ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+      
+      if (drops[i] * fontSize > window.innerHeight && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  };
+  
+  // rAF-driven at ~20fps: auto-pauses in background tabs, unlike setInterval
+  let last = 0;
+  const frame = (t) => {
+    requestAnimationFrame(frame);
+    if (!running || t - last < 50) return;
+    last = t;
+    draw();
+  };
+  requestAnimationFrame(frame);
 };
 
 // ===================== RENDER FUNCTIONS =====================
@@ -562,15 +620,15 @@ const renderHeroStats = () => {
 const initTaglineAnimation = () => {
   const taglineText = qs('.tagline-text');
   const taglineAccent = qs('.tagline-accent');
-
+  
   if (!taglineText || !taglineAccent) return;
-
-  // The spans still hold the full text (invisible, but occupying space), so
-  // the paragraph is already at its final height. Lock that height in before
-  // clearing, so typing never pushes the content below it down line by line.
-  const tagline = qs('.hero-tagline');
-  if (tagline) tagline.style.minHeight = `${tagline.offsetHeight}px`;
-
+  
+  if (REDUCED_MOTION) {
+    taglineText.style.opacity = '1';
+    taglineAccent.style.opacity = '1';
+    return;
+  }
+  
   const text1 = taglineText.textContent;
   const text2 = taglineAccent.textContent;
   
@@ -610,12 +668,7 @@ const initTaglineAnimation = () => {
       // Fade out cursor after typing completes
       setTimeout(() => {
         cursor.classList.add('fade-out');
-        setTimeout(() => {
-          cursor.remove();
-          // Full text is in place now; release the height lock so
-          // later window resizes reflow naturally.
-          if (tagline) tagline.style.minHeight = '';
-        }, 500);
+        setTimeout(() => cursor.remove(), 500);
       }, 1000);
     }
   };
@@ -624,56 +677,353 @@ const initTaglineAnimation = () => {
   setTimeout(typeText1, 800);
 };
 
+// Deterministic short hash (git-style) from a string
+const hashOf = (s) => {
+  let h = 2166136261;
+  for (const c of s) { h ^= c.charCodeAt(0); h = (h * 16777619) >>> 0; }
+  return h.toString(16).padStart(8, '0').slice(0, 7);
+};
+
 const renderExperience = () => {
-  const timeline = qs('#experience-timeline');
-  if (!timeline) return;
-  experience.forEach((item) => {
-    const card = document.createElement('article');
-    card.className = 'timeline-card';
-    const cleanSummary = item.summary.replace(/<br>/g, ' ').replace(/•/g, '→');
-    card.innerHTML = `
-      <p class="timeframe">${item.timeframe}</p>
-      <h3>${item.role}</h3>
-      <p class="org">${item.org}</p>
-      <p class="body-text">${cleanSummary}</p>
-      <div class="tags">${item.stack.slice(0, 5).map((tech) => `<span class="tag">${tech}</span>`).join('')}</div>
-    `;
-    timeline.appendChild(card);
+  const log = qs('#experience-timeline');
+  if (!log) return;
+  experience.forEach((item, i) => {
+    const entry = document.createElement('article');
+    entry.className = 'commit';
+    const slug = item.org.split(/[\s(]/)[0].toLowerCase();
+    const ref = i === 0 ? '(HEAD → main)' : `(tag: ${slug})`;
+    const open = i === 0;
+    entry.innerHTML = `
+      <div class="commit-rail" aria-hidden="true"><span class="commit-node"></span></div>
+      <div class="commit-main">
+        <p class="commit-meta"><span class="commit-hash">${hashOf(item.role + item.org)}</span> <span class="commit-ref">${ref}</span> <span class="timeframe">${item.timeframe}</span></p>
+        <h3 class="commit-subject">${item.role}</h3>
+        <p class="org">${item.org}</p>
+        <button class="commit-toggle" aria-expanded="${open}"><span class="ct-icon">${open ? '−' : '+'}</span><span class="ct-label">${open ? 'hide' : 'show'} commit body</span></button>
+        <div class="commit-body${open ? ' open' : ''}"><div class="commit-body-wrap"><div class="commit-body-inner">
+          <div class="body-text">${item.summary}</div>
+          <div class="tags">${item.stack.map((tech) => `<span class="tag">${tech}</span>`).join('')}</div>
+        </div></div></div>
+      </div>`;
+    const btn = entry.querySelector('.commit-toggle');
+    const body = entry.querySelector('.commit-body');
+    btn.addEventListener('click', () => {
+      const nowOpen = !body.classList.contains('open');
+      body.classList.toggle('open', nowOpen);
+      btn.setAttribute('aria-expanded', String(nowOpen));
+      btn.querySelector('.ct-icon').textContent = nowOpen ? '−' : '+';
+      btn.querySelector('.ct-label').textContent = `${nowOpen ? 'hide' : 'show'} commit body`;
+      SoundSystem.playClick();
+    });
+    log.appendChild(entry);
   });
 };
 
 const renderProjects = () => {
-  const grid = qs('#projects-grid');
-  if (!grid) return;
-  projects.forEach((proj) => {
-    const card = document.createElement('article');
-    card.className = 'project-card';
+  const list = qs('#projects-grid');
+  if (!list) return;
+  projects.forEach((proj, i) => {
     const parts = proj.blurb.split('<br>');
     const category = parts[0] || 'Project';
     const description = parts[1] || proj.blurb;
-    card.innerHTML = `
-      <p class="eyebrow">${category}</p>
-      <h3>${proj.name}</h3>
-      <p class="body-text">${description}</p>
-      <p class="highlight">${proj.highlight}</p>
-    `;
-    grid.appendChild(card);
+    const binName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    const meters = (proj.metrics || []).map((m) => `
+      <div class="meter"><span class="meter-label">${m.label}</span><span class="meter-track"><span class="meter-fill" style="--w:${Math.min(m.pct, 100)}%"></span></span><span class="meter-val">${m.value}</span></div>`).join('');
+    const item = document.createElement('article');
+    item.className = 'project-showcase';
+    item.innerHTML = `
+      <div class="ps-info">
+        <div class="ps-head"><span class="ps-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span class="ps-eyebrow">${category}</span></div>
+        <h3 class="ps-title">${proj.name}</h3>
+        <p class="ps-desc">${description}</p>
+        ${meters ? `<div class="ps-meters">${meters}</div>` : ''}
+        <p class="ps-syn">${proj.highlight}</p>
+        <button class="ps-man-btn" aria-haspopup="dialog">$ man ${binName}</button>
+      </div>
+      <div class="ps-demo">
+        <div class="terminal-window">
+          <div class="term-titlebar">
+            <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">${binName} — demo</span>
+            <span class="status-dot" aria-hidden="true"></span>
+          </div>
+          <div class="ps-term-body" aria-hidden="true"></div>
+        </div>
+      </div>`;
+    list.appendChild(item);
+    const manBtn = item.querySelector('.ps-man-btn');
+    manBtn.addEventListener('click', () => {
+      SoundSystem.playClick();
+      ManOverlay.open(proj, manBtn);
+    });
+    initShowcaseDemo(item, proj.session || [
+      { t: 'cmd', text: `./${binName} --run` },
+      { t: 'ok', text: '● running' },
+    ]);
   });
 };
 
+// ===================== PROJECT MAN-PAGE OVERLAY =====================
+const ManOverlay = {
+  el: null,
+  lastTrigger: null,
+  
+  init() {
+    this.el = qs('#man-overlay');
+    if (!this.el) return;
+    this.el.querySelector('.man-close').addEventListener('click', () => this.close());
+    this.el.addEventListener('mousedown', (e) => {
+      if (e.target === this.el) this.close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (this.el.hidden) return;
+      const typing = /^(input|textarea)$/i.test(e.target.tagName);
+      if (e.key === 'Escape' || (e.key.toLowerCase() === 'q' && !typing)) this.close();
+    });
+  },
+  
+  open(proj, trigger) {
+    if (!this.el) return;
+    this.lastTrigger = trigger || null;
+    const binName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    const parts = proj.blurb.split('<br>');
+    const docs = proj.docs || {};
+    qs('#man-title').textContent = `man ${binName}`;
+    qs('#man-body').innerHTML = `
+      <p class="man-h">NAME</p>
+      <p class="man-name">${proj.name}</p>
+      <p class="man-p man-syn">${parts[0] || ''}</p>
+      <p class="man-h">DESCRIPTION</p>
+      <p class="man-p">${parts[1] || proj.blurb}</p>
+      ${docs.why ? `<p class="man-h">WHY IT EXISTS</p><p class="man-p">${docs.why}</p>` : ''}
+      ${docs.thought ? `<p class="man-h">DESIGN NOTES</p><p class="man-p">${docs.thought}</p>` : ''}
+      ${docs.how ? `<p class="man-h">HOW IT WORKS</p><p class="man-p">${docs.how}</p>` : ''}
+      <p class="man-h">STACK</p>
+      <p class="man-p man-syn">${proj.highlight}</p>
+      <div class="man-footer"><span>varun@portfolio</span><span>press esc or q to close</span></div>`;
+    this.el.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => this.el.classList.add('visible'));
+    this.el.querySelector('.man-close').focus();
+  },
+  
+  close() {
+    if (!this.el || this.el.hidden) return;
+    this.el.classList.remove('visible');
+    document.body.style.overflow = '';
+    setTimeout(() => { this.el.hidden = true; }, 250);
+    if (this.lastTrigger) this.lastTrigger.focus();
+  }
+};
+
+// Looping typed demo session inside a showcase's mini terminal
+const initShowcaseDemo = (item, lines) => {
+  const body = item.querySelector('.ps-term-body');
+  if (!body) return;
+  
+  if (REDUCED_MOTION) {
+    item.classList.add('in-view');
+    body.innerHTML = lines.map((ln) => `<p class="tl ${ln.t}">${ln.t === 'cmd' ? '$ ' : ''}${ln.text.replace(/</g, '&lt;')}</p>`).join('');
+    return;
+  }
+  
+  const cursor = document.createElement('span');
+  cursor.className = 'ps-cursor';
+  let i = 0;
+  let visible = false;
+  let started = false;
+  let timer = null;
+  
+  const addLine = (cls) => {
+    const p = document.createElement('p');
+    p.className = 'tl ' + cls;
+    body.insertBefore(p, cursor.parentNode === body ? cursor : null);
+    body.appendChild(cursor);
+    body.scrollTop = body.scrollHeight;
+    return p;
+  };
+  
+  const step = () => {
+    if (!visible) return; // resumes from observer
+    if (i >= lines.length) {
+      timer = setTimeout(() => {
+        body.querySelectorAll('.tl').forEach((el) => el.remove());
+        i = 0;
+        step();
+      }, 3600);
+      return;
+    }
+    const ln = lines[i++];
+    if (ln.t === 'cmd') {
+      const p = addLine('cmd');
+      const full = '$ ' + ln.text;
+      let c = 0;
+      const type = () => {
+        if (!visible) { p.textContent = full; timer = setTimeout(step, 350); return; }
+        p.textContent = full.slice(0, ++c);
+        body.scrollTop = body.scrollHeight;
+        if (c < full.length) {
+          timer = setTimeout(type, 16);
+        } else {
+          timer = setTimeout(step, 380);
+        }
+      };
+      type();
+    } else {
+      const p = addLine(ln.t);
+      p.textContent = ln.text;
+      body.scrollTop = body.scrollHeight;
+      timer = setTimeout(step, ln.d || 430);
+    }
+  };
+  
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      visible = entry.isIntersecting;
+      if (visible) {
+        item.classList.add('in-view');
+        if (!started) {
+          started = true;
+          body.appendChild(cursor);
+          step();
+        } else {
+          clearTimeout(timer);
+          step();
+        }
+      } else {
+        clearTimeout(timer);
+      }
+    });
+  }, { threshold: 0.25 });
+  io.observe(item);
+};
+
+// Simple Icons slugs for monochrome brand marks. Anything not listed here
+// (SQL, AWS, OpenAI, WebSockets, RBAC… — no mark, or pulled from Simple Icons
+// for trademark reasons) renders as a mono monogram tile instead.
+const ICON_SLUGS = {
+  'Python': 'python', 'C++': 'cplusplus', 'Java': 'openjdk', 'TypeScript': 'typescript',
+  'Bash': 'gnubash', 'React': 'react', 'Next.js': 'nextdotjs', 'Tailwind CSS': 'tailwindcss',
+  'GSAP': 'greensock', 'Framer Motion': 'framer', 'FastAPI': 'fastapi', 'Node.js': 'nodedotjs',
+  'Redis': 'redis', 'PostgreSQL': 'postgresql',
+  'HuggingFace': 'huggingface', 'PyTorch': 'pytorch',
+  'LangChain': 'langchain', 'Kotlin': 'kotlin', 'SwiftUI': 'swift', 'React Native': 'react',
+  'Docker': 'docker', 'GitHub Actions': 'githubactions', 'Linux': 'linux',
+  'JWT / OAuth': 'jsonwebtokens', 'OWASP Security': 'owasp',
+};
+
+// Bento spans over a 6-column grid, in techStack key order.
+const STACK_SPANS = [3, 3, 2, 2, 2, 3, 3];
+
 const renderStack = () => {
-  const columns = qs('#stack-columns');
-  if (!columns) return;
-  Object.entries(techStack).forEach(([group, skills]) => {
-    const card = document.createElement('article');
-    card.className = 'stack-card';
-    card.innerHTML = `
-      <p class="eyebrow">${group}</p>
-      <h3>${group}</h3>
-      <ul>${skills.map((skill) => `<li>${skill}</li>`).join('')}</ul>
-    `;
-    columns.appendChild(card);
+  const grid = qs('#stack-columns');
+  const trace = qs('#stack-trace');
+  if (!grid) return;
+
+  const norm = (s) => s.toLowerCase().replace(/[\s.\-/]/g, '');
+  // Names that appear differently in project/role stacks than in techStack keys
+  const aliases = {
+    'JWT / OAuth': ['JWT', 'OAuth'],
+    'OWASP Security': ['OWASP'],
+    'Tailwind CSS': ['Tailwind'],
+    'OpenAI Realtime API': ['Realtime API'],
+    'WebSockets': ['WebSocket', 'SSE'],
+    'RAG Pipelines': ['RAG'],
+    'GitHub Actions': ['CI/CD'],
+  };
+
+  // Where has each technology actually shipped? Cross-reference projects + roles.
+  const sources = [
+    ...projects.map((p) => ({ label: p.name, kind: 'project', items: p.highlight.split('\u00b7').map((s) => s.trim()) })),
+    ...experience.map((x) => ({ label: x.org.split(/\s*\(/)[0], kind: 'role', items: x.stack })),
+  ];
+  const refsFor = (tech) => {
+    const keys = [tech, ...(aliases[tech] || [])].map(norm);
+    return sources.filter((s) => s.items.some((it) => keys.includes(norm(it))));
+  };
+
+  const monogram = (tech) => {
+    const clean = tech.replace(/[^A-Za-z0-9+]/g, ' ').trim().split(/\s+/);
+    return (clean.length > 1 ? clean[0][0] + clean[1][0] : tech.slice(0, 2)).toUpperCase();
+  };
+
+  const groups = Object.entries(techStack);
+  const refMap = {};
+  groups.forEach(([, skills]) => skills.forEach((s) => { refMap[s] = refsFor(s); }));
+
+  grid.innerHTML = groups.map(([group, skills], gi) => {
+    const chips = skills.map((tech) => {
+      const slug = ICON_SLUGS[tech];
+      const mark = slug
+        ? `<img class="chip-logo" src="https://cdn.simpleicons.org/${slug}/00ff41" alt="" loading="lazy" width="16" height="16" /><span class="chip-mono" hidden>${monogram(tech)}</span>`
+        : `<span class="chip-mono">${monogram(tech)}</span>`;
+      const shipped = refMap[tech].length > 0;
+      return `<button class="chip${shipped ? ' chip-shipped' : ''}" data-tech="${tech.replace(/"/g, '&quot;')}">${mark}<span class="chip-name">${tech}</span></button>`;
+    }).join('');
+    return `
+      <article class="bento-tile" style="--span:${STACK_SPANS[gi] || 3}">
+        <header class="bt-head">
+          <span class="bt-num" aria-hidden="true">${String(gi + 1).padStart(2, '0')}</span>
+          <h3 class="bt-name">${group}</h3>
+          <span class="bt-count">${skills.length}</span>
+        </header>
+        <div class="bt-chips">${chips}</div>
+      </article>`;
+  }).join('');
+
+  // Brand marks that 404 (or a dead network) fall back to the monogram.
+  // Capture the chip BEFORE removing the img — remove() nulls parentElement.
+  qsa('.chip-logo', grid).forEach((img) => {
+    img.addEventListener('error', () => {
+      const chip = img.closest('.chip');
+      img.remove();
+      const mono = chip && chip.querySelector('.chip-mono');
+      if (mono) mono.hidden = false;
+    });
   });
+
+  const hint = '<span class="tr-hint">// hover a technology to trace where it shipped</span>';
+  if (trace) trace.innerHTML = hint;
+
+  let pinned = null;
+  const showTrace = (tech) => {
+    if (!trace) return;
+    const refs = refMap[tech] || [];
+    trace.innerHTML = refs.length
+      ? `<span class="tr-tech">${tech}</span><span class="tr-sep">used in</span>` +
+        refs.map((r) => `<span class="tr-ref">${r.label}<em>${r.kind}</em></span>`).join('')
+      : `<span class="tr-tech">${tech}</span><span class="tr-hint">// toolbox \u2014 no references in the work above</span>`;
+  };
+
+  qsa('.chip', grid).forEach((chip) => {
+    const tech = chip.dataset.tech;
+    chip.addEventListener('mouseenter', () => { if (!pinned) showTrace(tech); });
+    chip.addEventListener('focus', () => showTrace(tech));
+    chip.addEventListener('click', () => {
+      const same = pinned === chip;
+      qsa('.chip.pinned', grid).forEach((c) => c.classList.remove('pinned'));
+      pinned = same ? null : chip;
+      if (pinned) {
+        chip.classList.add('pinned');
+        showTrace(tech);
+      } else if (trace) {
+        trace.innerHTML = hint;
+      }
+      SoundSystem.playClick();
+    });
+  });
+  grid.addEventListener('mouseleave', () => {
+    if (!pinned && trace) trace.innerHTML = hint;
+  });
+};
+
+// status.log entries: "Label: message" becomes a levelled log line
+const LOG_LEVELS = {
+  currently: 'INFO',
+  focus: 'FOCUS',
+  'currently learning': 'LEARN',
+  learning: 'LEARN',
+  availability: 'OPEN',
 };
 
 const renderQuickFacts = () => {
@@ -681,7 +1031,11 @@ const renderQuickFacts = () => {
   if (!list) return;
   quickFacts.forEach((fact) => {
     const li = document.createElement('li');
-    li.textContent = fact;
+    const split = fact.indexOf(':');
+    const label = split > -1 ? fact.slice(0, split).trim() : '';
+    const level = LOG_LEVELS[label.toLowerCase()] || 'INFO';
+    const msg = (split > -1 ? fact.slice(split + 1) : fact).trim().replace(/\.$/, '');
+    li.innerHTML = `<span class="log-level lvl-${level.toLowerCase()}">${level}</span><span class="log-msg">${msg}</span>`;
     list.appendChild(li);
   });
 };
@@ -701,7 +1055,10 @@ const renderContactLinks = () => {
 
 // ===================== GSAP SCROLL ANIMATIONS =====================
 const initGSAPAnimations = () => {
+  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return; // CDN failed — content stays visible
   gsap.registerPlugin(ScrollTrigger);
+  
+  if (REDUCED_MOTION) return; // content stays visible; no scroll-driven motion
   
   // Refresh ScrollTrigger after boot
   ScrollTrigger.refresh();
@@ -720,59 +1077,50 @@ const initGSAPAnimations = () => {
     });
   });
   
-  gsap.utils.toArray('.timeline-card').forEach((card, i) => {
-    gsap.from(card, {
+  gsap.utils.toArray('.commit').forEach((entry, i) => {
+    gsap.from(entry, {
       scrollTrigger: {
-        trigger: card,
+        trigger: entry,
         start: 'top 85%',
         toggleActions: 'play none none reverse'
       },
       opacity: 0,
-      y: 60,
-      rotateX: 10,
-      transformPerspective: 1000,
-      duration: 0.8,
-      delay: i * 0.1,
-      ease: 'power3.out'
+      x: -40,
+      duration: 0.7,
+      delay: i * 0.12,
+      ease: 'power3.out',
+      onComplete() { gsap.set(this.targets(), { clearProps: 'transform' }); }
     });
   });
   
-  gsap.utils.toArray('.project-card').forEach((card, i) => {
-    const direction = i % 2 === 0 ? -1 : 1;
-    gsap.from(card, {
+  gsap.utils.toArray('.project-showcase').forEach((row) => {
+    gsap.from(row, {
       scrollTrigger: {
-        trigger: card,
+        trigger: row,
         start: 'top 85%',
-        toggleActions: 'play none none reverse'
-      },
-      opacity: 0,
-      y: 80,
-      x: 30 * direction,
-      rotateY: 5 * direction,
-      rotateX: 8,
-      scale: 0.95,
-      transformPerspective: 1200,
-      duration: 0.9,
-      delay: i * 0.08,
-      ease: 'power4.out'
-    });
-  });
-  
-  gsap.utils.toArray('.stack-card').forEach((card, i) => {
-    gsap.from(card, {
-      scrollTrigger: {
-        trigger: card,
-        start: 'top 90%',
         toggleActions: 'play none none reverse'
       },
       opacity: 0,
       y: 50,
-      rotateX: 15,
-      scale: 0.9,
-      transformPerspective: 800,
-      duration: 0.6,
-      delay: i * 0.05,
-      ease: 'back.out(1.2)'
+      duration: 0.8,
+      ease: 'power3.out',
+      onComplete() { gsap.set(this.targets(), { clearProps: 'transform' }); }
+    });
+  });
+  
+  gsap.utils.toArray('.bento-tile').forEach((el, i) => {
+    gsap.from(el, {
+      scrollTrigger: {
+        trigger: '.stack-bento',
+        start: 'top 85%',
+        toggleActions: 'play none none reverse'
+      },
+      opacity: 0,
+      y: 40,
+      duration: 0.7,
+      delay: i * 0.07,
+      ease: 'power3.out',
+      onComplete() { gsap.set(this.targets(), { clearProps: 'transform' }); }
     });
   });
   
@@ -789,7 +1137,8 @@ const initGSAPAnimations = () => {
       transformPerspective: 1000,
       duration: 0.8,
       delay: i * 0.15,
-      ease: 'power3.out'
+      ease: 'power3.out',
+      onComplete() { gsap.set(this.targets(), { clearProps: 'transform' }); }
     });
   });
   
@@ -824,8 +1173,11 @@ const initGSAPAnimations = () => {
 };
 
 // ===================== 3D TILT EFFECT =====================
+// Writes CSS vars + a .tilting class; never touches style.transform, so GSAP
+// entrance tweens and CSS :hover transforms are left intact.
 const init3DTilt = () => {
-  const cards = qsa('.project-card, .timeline-card, .stack-card, .panel');
+  if (REDUCED_MOTION) return;
+  const cards = qsa('.panel');
   
   cards.forEach((card) => {
     card.addEventListener('mousemove', (e) => {
@@ -835,14 +1187,15 @@ const init3DTilt = () => {
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
       
-      const rotateX = (y - centerY) / 20;
-      const rotateY = (centerX - x) / 20;
-      
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
+      card.style.setProperty('--tilt-x', `${(y - centerY) / 20}deg`);
+      card.style.setProperty('--tilt-y', `${(centerX - x) / 20}deg`);
+      card.classList.add('tilting');
     });
     
     card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+      card.classList.remove('tilting');
+      card.style.setProperty('--tilt-x', '0deg');
+      card.style.setProperty('--tilt-y', '0deg');
     });
   });
 };
@@ -881,7 +1234,7 @@ const initCursor = () => {
 
   // Hover effect with sounds
   const addHoverListeners = () => {
-    qsa('a, button, .project-card, .timeline-card, .stack-card').forEach((el) => {
+    qsa('a, button').forEach((el) => {
       el.addEventListener('mouseenter', () => {
         cursor.classList.add('cursor-hover');
         SoundSystem.playHover();
@@ -895,24 +1248,12 @@ const initCursor = () => {
 
 // ===================== ACTIVE NAV =====================
 const initActiveNav = () => {
-  const sections = qsa('section[id]');
   const navLinks = qsa('.nav-links a');
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          navLinks.forEach((link) => {
-            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
-          });
-        }
-      });
-    },
-    { threshold: 0.3, rootMargin: '-100px 0px -50% 0px' }
-  );
-
-  sections.forEach((section) => observer.observe(section));
+  onSectionChange((id) => {
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+    });
+  });
 };
 
 // ===================== SMOOTH SCROLL =====================
@@ -936,16 +1277,22 @@ const initSmoothScroll = () => {
 // ===================== MAGNETIC BUTTONS =====================
 const initMagneticButtons = () => {
   qsa('.button').forEach((btn) => {
-    btn.addEventListener('mousemove', (e) => {
-      const rect = btn.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
-    });
-    
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = 'translate(0, 0)';
-    });
+    if (!REDUCED_MOTION) {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.setProperty('--mag-x', `${x * 0.2}px`);
+        btn.style.setProperty('--mag-y', `${y * 0.2}px`);
+        btn.classList.add('magnetic');
+      });
+      
+      btn.addEventListener('mouseleave', () => {
+        btn.classList.remove('magnetic');
+        btn.style.setProperty('--mag-x', '0px');
+        btn.style.setProperty('--mag-y', '0px');
+      });
+    }
     
     btn.addEventListener('click', () => {
       SoundSystem.playClick();
@@ -955,16 +1302,13 @@ const initMagneticButtons = () => {
 
 // ===================== INIT =====================
 document.addEventListener('DOMContentLoaded', async () => {
-  // Initialize sound system (needs user interaction for AudioContext)
-  document.addEventListener('click', () => SoundSystem.init(), { once: true });
-  document.addEventListener('keydown', () => SoundSystem.init(), { once: true });
-  
-  // Try to init sound early
-  try {
+  // Init sound on first real gesture; unlock() resumes the context created here
+  const gestureInit = () => {
     SoundSystem.init();
-  } catch (e) {
-    // Will init on first interaction
-  }
+    SoundSystem.unlock();
+  };
+  document.addEventListener('click', gestureInit, { once: true });
+  document.addEventListener('keydown', gestureInit, { once: true });
   
   // Run boot sequence
   await initBootSequence();
@@ -976,14 +1320,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderStack();
   renderQuickFacts();
   renderContactLinks();
+  renderNeofetch();
+  renderContrib();
+  ManOverlay.init();
   
   // Initialize effects
   initMatrixRain();
   initScrollProgress();
   initCursor();
   initActiveNav();
+  initSectionTracking();
   initSmoothScroll();
   initMagneticButtons();
+  initContactForm();
+  initTerminalApp();
   initTaglineAnimation();
   initHeroImage();
   
@@ -1002,7 +1352,7 @@ const initHeroImage = () => {
   const depth = qs('.hero-image-depth');
   if (!wrapper || !glitch) return;
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = REDUCED_MOTION;
   let live = false;
   let raf = null;
   let decryptT = null;
@@ -1046,15 +1396,15 @@ const initHeroImage = () => {
     live = true;
     wrapper.classList.add('live');
 
-    // Violent RGB-split burst, then decrypt into colour with a scanline wipe.
+    // Tagline-style glitch: micro-shake + magenta/cyan ghosts, then colour.
     glitch.classList.add('glitching');
-    setTimeout(() => glitch.classList.remove('glitching'), 450);
+    setTimeout(() => glitch.classList.remove('glitching'), 320);
     SoundSystem.playClick();
 
     clearTimeout(decryptT);
     decryptT = setTimeout(() => {
       wrapper.classList.add('decrypting');
-    }, reduced ? 0 : 200);
+    }, 0);
 
     run();
   });
@@ -1068,5 +1418,396 @@ const initHeroImage = () => {
     targetRx = 0;
     targetRy = 0;
     run();
+  });
+};
+
+// ===================== NEOFETCH PANEL =====================
+const renderNeofetch = () => {
+  const info = qs('#nf-info');
+  const ascii = qs('#nf-ascii');
+  if (!info) return;
+  
+  const pkgCount = Object.values(techStack).reduce((n, arr) => n + arr.length, 0);
+  const rows = [
+    ['os', 'VarunOS 3.0 (terminal edition)'],
+    ['host', 'UC Davis · CS Class of 2027'],
+    ['kernel', 'genai + high-performance systems'],
+    ['shell', 'zsh + typescript'],
+    ['packages', `${pkgCount} (tech_stack.json)`],
+    ['uptime', '<span id="nf-uptime">0s</span>'],
+    ['resolution', `${window.innerWidth}x${window.innerHeight}`],
+    ['status', 'open: summer 2026 SWE internships'],
+  ];
+  info.innerHTML =
+    `<p class="nf-user">varun<span class="nf-at">@</span>portfolio</p>` +
+    `<p class="nf-sep">──────────────────</p>` +
+    rows.map(([k, v]) => `<p class="nf-row"><span class="nf-key">${k}:</span>${v}</p>`).join('') +
+    `<div class="nf-palette" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<span style="opacity:${(0.15 + i * 0.12).toFixed(2)}"></span>`).join('')}</div>`;
+  
+  const t0 = Date.now();
+  const tickUptime = () => {
+    const el = qs('#nf-uptime');
+    if (!el) return;
+    const s = Math.floor((Date.now() - t0) / 1000);
+    el.textContent = s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
+  };
+  setInterval(tickUptime, 1000);
+  tickUptime();
+  
+  // ASCII-shade the profile photo onto the panel.
+  // Tuned for assets/vprofile.jpg: wide scene crop (head + hoodie + canyon),
+  // pure luminance mapping (bright = dense = glows on dark bg), FS dithering.
+  // NOTE: a chroma-weighted variant scored better on a block-density metric but
+  // looked worse to the eye — don't reintroduce it.
+  if (ascii) {
+    const img = new Image();
+    img.src = './assets/vprofile.jpg';
+    img.onload = () => {
+      try {
+        const cols = 70;
+        const sx = img.width * 0.28, sy = img.height * 0.14;
+        const sw = img.width * 0.47, sh = img.height * 0.61;
+        const rows2 = Math.round(cols * (sh / sw) * 0.5); // 0.5 ≈ mono char cell ratio
+        const c = document.createElement('canvas');
+        c.width = cols;
+        c.height = rows2;
+        const cx = c.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows2);
+        const d = cx.getImageData(0, 0, cols, rows2).data;
+        const lums = [];
+        for (let i = 0; i < cols * rows2; i++) {
+          const o = i * 4;
+          lums.push(0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]);
+        }
+        const sorted = [...lums].sort((a, b) => a - b);
+        const lo = sorted[Math.floor(sorted.length * 0.03)];
+        const hi = sorted[Math.floor(sorted.length * 0.97)];
+        const v = new Array(cols * rows2);
+        for (let i = 0; i < cols * rows2; i++) {
+          const t = (lums[i] - lo) / Math.max(1, hi - lo);
+          v[i] = Math.pow(Math.min(1, Math.max(0, t)), 1.15);
+        }
+        const ramp = ' .,:;i1tfLCG08@';
+        const n = ramp.length;
+        let out = '';
+        for (let y = 0; y < rows2; y++) {
+          for (let x = 0; x < cols; x++) {
+            const i = y * cols + x;
+            const t = Math.min(1, Math.max(0, v[i]));
+            const q = Math.min(n - 1, Math.round(t * (n - 1)));
+            out += ramp[q];
+            const err = t - q / (n - 1);
+            if (x + 1 < cols) v[i + 1] += err * 7 / 16;
+            if (y + 1 < rows2) {
+              if (x > 0) v[i + cols - 1] += err * 3 / 16;
+              v[i + cols] += err * 5 / 16;
+              if (x + 1 < cols) v[i + cols + 1] += err * 1 / 16;
+            }
+          }
+          out += '\n';
+        }
+        ascii.textContent = out;
+      } catch (e) {
+        ascii.remove(); // canvas blocked — info block stands alone
+      }
+    };
+    img.onerror = () => ascii.remove();
+  }
+};
+
+// ===================== GITHUB CONTRIBUTIONS =====================
+const renderContrib = async () => {
+  if (!githubUsername) return; // set githubUsername in scripts/data/content.js to enable
+  const panel = qs('#contrib-panel');
+  const grid = qs('#contrib-grid');
+  if (!panel || !grid) return;
+  try {
+    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${githubUsername}?y=last`);
+    if (!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    const days = data.contributions || [];
+    if (!days.length) return;
+    grid.innerHTML = days
+      .map((d) => `<span class="cl" data-l="${d.level}" title="${d.date}: ${d.count} contributions"></span>`)
+      .join('');
+    panel.hidden = false;
+  } catch (e) {
+    /* API unreachable — panel stays hidden, never shows fake data */
+  }
+};
+
+// ===================== CONTACT COMMAND FORM =====================
+const initContactForm = () => {
+  const form = qs('#contact-form');
+  if (!form) return;
+  const note = qs('#cf-note');
+  const defaultNote = note ? note.textContent : '';
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const from = qs('#cf-from').value.trim();
+    const msg = qs('#cf-msg').value.trim();
+    if (!msg) {
+      if (note) {
+        note.textContent = '// error: --msg is required';
+        note.classList.add('cmd-error');
+      }
+      qs('#cf-msg').focus();
+      return;
+    }
+    if (note) {
+      note.classList.remove('cmd-error');
+      note.textContent = '// launching mail client...';
+    }
+    SoundSystem.playClick();
+    const subject = encodeURIComponent(from ? `Message from ${from}` : 'Hello from your portfolio');
+    const body = encodeURIComponent(msg + (from ? `\n\n— ${from}` : ''));
+    window.location.href = `mailto:cvarun4545@gmail.com?subject=${subject}&body=${body}`;
+    setTimeout(() => {
+      if (note) note.textContent = defaultNote;
+    }, 4000);
+  });
+};
+
+// ===================== INTERACTIVE TERMINAL =====================
+const TerminalApp = {
+  overlay: null,
+  out: null,
+  input: null,
+  history: [],
+  hIdx: -1,
+  booted: false,
+  commands: ['help', 'whoami', 'ls', 'cat', 'man', 'open', 'goto', 'neofetch', 'matrix', 'sound', 'sudo', 'clear', 'exit'],
+  
+  print(text, cls = '') {
+    text.split('\n').forEach((line) => {
+      const p = document.createElement('p');
+      p.className = 'tl' + (cls ? ' ' + cls : '');
+      p.textContent = line;
+      this.out.appendChild(p);
+    });
+    this.out.scrollTop = this.out.scrollHeight;
+  },
+  
+  isOpen() {
+    return this.overlay && !this.overlay.hidden;
+  },
+  
+  open() {
+    this.overlay.hidden = false;
+    requestAnimationFrame(() => this.overlay.classList.add('visible'));
+    if (!this.booted) {
+      this.booted = true;
+      this.print('VarunOS 3.0 — guest session', 'ok');
+      this.print("type 'help' to see available commands", 'muted');
+    }
+    this.input.focus();
+    SoundSystem.playClick();
+  },
+  
+  close() {
+    this.overlay.classList.remove('visible');
+    setTimeout(() => { this.overlay.hidden = true; }, 250);
+    const launch = qs('#term-launch');
+    if (launch) launch.focus();
+  },
+  
+  run(raw) {
+    const line = raw.trim();
+    this.print(`guest@portfolio:~$ ${line}`, 'cmd');
+    if (!line) return;
+    this.history.push(line);
+    this.hIdx = this.history.length;
+    
+    const [cmd, ...args] = line.toLowerCase().split(/\s+/);
+    const arg = args.join(' ');
+    
+    switch (cmd) {
+      case 'help':
+        this.print([
+          'help              show this list',
+          'whoami            who is varun?',
+          'ls [projects]     list sections / project files',
+          'cat <file>        about.md · experience.log · tech_stack.json',
+          'man <project>     full write-up: why · design · how',
+          'open <target>     resume · linkedin · email',
+          'goto <section>    work · projects · stack · about · contact',
+          'neofetch          system info',
+          'matrix on|off     toggle the rain',
+          'sound on|off      ambient audio',
+          'sudo hire-me      ???',
+          'clear · exit',
+        ].join('\n'));
+        break;
+      case 'whoami':
+        this.print("varun — CS junior @ UC Davis ('27)");
+        this.print('builds AI-powered apps, real-time systems, and secure infra.', 'muted');
+        break;
+      case 'ls':
+        if (arg.startsWith('project')) {
+          projects.forEach((p) => {
+            const fname = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') + '.app';
+            this.print(fname, 'ok');
+          });
+        } else {
+          this.print('experience/  projects/  stack/  about.md  contact.sh  resume.pdf');
+        }
+        break;
+      case 'cat':
+        if (arg.startsWith('about')) {
+          const paras = qsa('#about .panel:not(.neofetch-panel):not(.contrib-panel) .body-text');
+          this.print(paras.map((p) => p.textContent.trim().replace(/\s+/g, ' ')).join('\n\n'));
+        } else if (arg.startsWith('experience')) {
+          experience.forEach((x) => this.print(`${x.timeframe} — ${x.role} @ ${x.org}`));
+        } else if (arg.startsWith('tech') || arg.startsWith('stack')) {
+          this.print(JSON.stringify(techStack, null, 2), 'muted');
+        } else {
+          this.print(`cat: ${arg || '<file>'}: no such file`, 'err');
+        }
+        break;
+      case 'man': {
+        const target = projects.find((p) => {
+          const bn = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+          return bn.startsWith(arg.replace(/\s+/g, '_')) && arg;
+        });
+        if (target) {
+          this.print(`opening man ${arg}...`, 'ok');
+          this.close();
+          ManOverlay.open(target);
+        } else {
+          this.print(`man: no entry for '${arg}' — try: ${projects.map((p) => p.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')).join(' · ')}`, 'err');
+        }
+        break;
+      }
+      case 'open':
+        if (arg.startsWith('resume')) {
+          this.print('opening resume.pdf...', 'ok');
+          window.open('/resume', '_blank', 'noopener');
+        } else if (arg.startsWith('linkedin')) {
+          this.print('opening linkedin...', 'ok');
+          window.open('https://www.linkedin.com/in/varunc4545', '_blank', 'noopener');
+        } else if (arg.startsWith('email') || arg.startsWith('mail')) {
+          this.print('composing email...', 'ok');
+          window.location.href = 'mailto:cvarun4545@gmail.com';
+        } else {
+          this.print(`open: unknown target '${arg}' — try resume · linkedin · email`, 'err');
+        }
+        break;
+      case 'goto': {
+        const map = { work: 'work', experience: 'work', projects: 'projects', stack: 'stack', about: 'about', contact: 'contact', top: 'top', home: 'top' };
+        const id = map[arg];
+        if (id) {
+          const target = document.getElementById(id);
+          if (target) {
+            this.print(`→ jumping to #${id}`, 'ok');
+            window.scrollTo({ top: target.offsetTop - 100, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+            this.close();
+          }
+        } else {
+          this.print(`goto: unknown section '${arg}'`, 'err');
+        }
+        break;
+      }
+      case 'neofetch': {
+        const pkgCount = Object.values(techStack).reduce((n, a) => n + a.length, 0);
+        this.print('varun@portfolio', 'ok');
+        this.print('───────────────', 'muted');
+        this.print(`os:         VarunOS 3.0 (terminal edition)\nhost:       UC Davis · CS Class of 2027\nkernel:     genai + high-performance systems\nshell:      zsh + typescript\npackages:   ${pkgCount} (tech_stack.json)\nstatus:     open — summer 2026 SWE internships`);
+        break;
+      }
+      case 'matrix': {
+        const ctl = window.__matrixControl;
+        if (!ctl) {
+          this.print('matrix rain is disabled (reduced motion)', 'muted');
+          break;
+        }
+        const want = arg === 'on' ? true : arg === 'off' ? false : !ctl.get();
+        ctl.set(want);
+        this.print(`matrix rain: ${want ? 'on' : 'off'}`, 'ok');
+        break;
+      }
+      case 'sound': {
+        const want = arg === 'on' ? true : arg === 'off' ? false : !SoundSystem.enabled;
+        if (SoundSystem.enabled !== want) SoundSystem.toggle();
+        this.print(`sound: ${want ? 'on' : 'off'}`, 'ok');
+        break;
+      }
+      case 'sudo':
+        if (arg.replace(/\s+/g, '') === 'hire-me' || arg.replace(/\s+/g, '') === 'hireme') {
+          this.print('[sudo] password for guest: ********', 'muted');
+          setTimeout(() => this.print('ACCESS GRANTED — initiating recruitment protocol...', 'ok'), 350);
+          setTimeout(() => this.print('drafting offer letter... done', 'muted'), 750);
+          setTimeout(() => {
+            this.print('opening secure channel to varun...', 'ok');
+            window.location.href = 'mailto:cvarun4545@gmail.com?subject=' + encodeURIComponent("Let's talk");
+          }, 1200);
+        } else {
+          this.print(`guest is not in the sudoers file. this incident will be reported.`, 'err');
+        }
+        break;
+      case 'clear':
+        this.out.innerHTML = '';
+        break;
+      case 'exit':
+        this.close();
+        break;
+      default:
+        this.print(`bash: ${cmd}: command not found — try 'help'`, 'err');
+    }
+  }
+};
+
+const initTerminalApp = () => {
+  const overlay = qs('#terminal-overlay');
+  const launch = qs('#term-launch');
+  if (!overlay || !launch) return;
+  
+  TerminalApp.overlay = overlay;
+  TerminalApp.out = qs('#term-out');
+  TerminalApp.input = qs('#term-input');
+  
+  launch.addEventListener('click', () => {
+    TerminalApp.isOpen() ? TerminalApp.close() : TerminalApp.open();
+  });
+  qs('.term-close').addEventListener('click', () => TerminalApp.close());
+  
+  qs('#term-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    TerminalApp.run(TerminalApp.input.value);
+    TerminalApp.input.value = '';
+  });
+  
+  TerminalApp.input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (TerminalApp.hIdx > 0) TerminalApp.input.value = TerminalApp.history[--TerminalApp.hIdx] || '';
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (TerminalApp.hIdx < TerminalApp.history.length) {
+        TerminalApp.input.value = TerminalApp.history[++TerminalApp.hIdx] || '';
+      }
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const v = TerminalApp.input.value.trim().toLowerCase();
+      if (!v) return;
+      const match = TerminalApp.commands.find((c) => c.startsWith(v));
+      if (match) TerminalApp.input.value = match + ' ';
+    }
+  });
+  
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      TerminalApp.isOpen() ? TerminalApp.close() : TerminalApp.open();
+    } else if (e.key === 'Escape' && TerminalApp.isOpen()) {
+      TerminalApp.close();
+    }
+  });
+  
+  // Keep clicks inside the terminal from stealing focus off the input
+  overlay.addEventListener('mousedown', (e) => {
+    if (e.target === TerminalApp.out) {
+      e.preventDefault();
+      TerminalApp.input.focus();
+    }
   });
 };

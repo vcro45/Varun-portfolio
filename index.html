@@ -24,18 +24,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles/terminal.css" />
+    <link rel="stylesheet" href="./styles/terminal.css?v=20260808" />
     <!-- GSAP for smooth animations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <!-- Vercel Analytics -->
     <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+    <noscript>
+      <style>
+        #boot-screen, #scroll-progress, #sound-toggle, #term-launch, #terminal-overlay { display: none !important; }
+        body.loading .page-shell, body.loading .bg-container { opacity: 1 !important; visibility: visible !important; }
+        body.loading { overflow: auto !important; }
+      </style>
+    </noscript>
   </head>
   <body class="loading">
     <!-- BOOT SEQUENCE LOADING SCREEN -->
     <div id="boot-screen">
       <div class="boot-container">
-        <div class="boot-ascii">
+        <div class="boot-ascii" aria-hidden="true">
 ██╗   ██╗ █████╗ ██████╗ ██╗   ██╗███╗   ██╗
 ██║   ██║██╔══██╗██╔══██╗██║   ██║████╗  ██║
 ██║   ██║███████║██████╔╝██║   ██║██╔██╗ ██║
@@ -69,7 +76,7 @@
     </div>
 
     <!-- SCROLL PROGRESS / DOWNLOAD PILL -->
-    <div id="scroll-progress">
+    <div id="scroll-progress" aria-hidden="true">
       <div class="scroll-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -96,6 +103,40 @@
         <line x1="17" y1="9" x2="23" y2="15"/>
       </svg>
     </button>
+
+    <!-- TERMINAL LAUNCHER -->
+    <button id="term-launch" aria-label="Open terminal (Ctrl+K)" title="terminal — ctrl+k">
+      <span class="term-launch-glyph" aria-hidden="true">&gt;_</span>
+      <kbd aria-hidden="true">ctrl+k</kbd>
+    </button>
+
+    <!-- INTERACTIVE TERMINAL OVERLAY -->
+    <div id="terminal-overlay" hidden>
+      <div class="term-window" role="dialog" aria-label="Interactive terminal">
+        <div class="term-titlebar">
+          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title">varun@portfolio: ~</span>
+          <button class="term-close" aria-label="Close terminal">×</button>
+        </div>
+        <div class="term-out" id="term-out"></div>
+        <form class="term-input-line" id="term-form">
+          <label class="term-prompt" for="term-input">guest@portfolio:~$</label>
+          <input id="term-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input" />
+        </form>
+      </div>
+    </div>
+
+    <!-- PROJECT MAN-PAGE OVERLAY -->
+    <div id="man-overlay" hidden>
+      <div class="man-window" role="dialog" aria-modal="true" aria-label="Project details">
+        <div class="term-titlebar">
+          <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title" id="man-title">man</span>
+          <button class="term-close man-close" aria-label="Close details">×</button>
+        </div>
+        <div class="man-body" id="man-body"></div>
+      </div>
+    </div>
 
     <!-- Animated Background -->
     <div class="bg-container">
@@ -127,8 +168,11 @@
             I'm Varun.<span class="cursor"></span>
           </h1>
           <p class="hero-tagline">
-            <span class="tagline-text">I design, build, and bring ideas to life through creativity and thoughtfulness.</span>
-            <span class="tagline-accent">I build products that feel alive.</span>
+            <span class="tagline-sizer" aria-hidden="true">I design, build, and bring ideas to life through creativity and thoughtfulness. I build products that feel alive.</span>
+            <span class="tagline-live">
+              <span class="tagline-text">I design, build, and bring ideas to life through creativity and thoughtfulness.</span>
+              <span class="tagline-accent">I build products that feel alive.</span>
+            </span>
           </p>
           <p class="lede">
             CS undergrad building <span class="highlight">AI-powered apps</span>, secure systems, and interfaces that just work.
@@ -151,45 +195,52 @@
               <div class="glitch-layer glitch-r"></div>
               <div class="glitch-layer glitch-g"></div>
               <div class="glitch-layer glitch-b"></div>
-              <div class="hero-image-scanbar"></div>
               <div class="hero-image-sheen"></div>
             </div>
             <div class="hero-image-particles"></div>
             <div class="hero-image-scanlines"></div>
           </div>
-          <p class="image-label">> profile.png</p>
+          <p class="image-label">&gt; profile.png</p>
         </div>
       </section>
 
-      <section class="section" id="work">
+      <section class="section" id="work" data-screen-label="Experience">
         <div class="section-heading">
-          <h2 class="section-title"><span class="prompt-symbol">$</span> cat experience.log</h2>
+          <h2 class="section-title"><span class="prompt-symbol">$</span> git log ./experience</h2>
         </div>
-        <div class="timeline" id="experience-timeline"></div>
+        <div class="git-log" id="experience-timeline"></div>
       </section>
 
-      <section class="section" id="projects">
+      <section class="section" id="projects" data-screen-label="Projects">
         <div class="section-heading">
-          <h2 class="section-title"><span class="prompt-symbol">$</span> ls ~/projects</h2>
+          <h2 class="section-title"><span class="prompt-symbol">$</span> ./run_projects --all</h2>
         </div>
-        <div class="projects-grid" id="projects-grid"></div>
+        <div id="projects-grid" class="project-showcases"></div>
       </section>
 
-      <section class="section" id="stack">
+      <section class="section" id="stack" data-screen-label="Stack">
         <div class="section-heading">
           <h2 class="section-title"><span class="prompt-symbol">$</span> cat tech_stack.json</h2>
         </div>
-        <div class="stack-pillar-grid" id="stack-columns"></div>
+        <div class="stack-bento" id="stack-columns"></div>
+        <p class="stack-trace" id="stack-trace"></p>
       </section>
 
-      <section class="section about" id="about">
+      <section class="section about" id="about" data-screen-label="About">
         <div class="section-heading">
           <h2 class="section-title"><span class="prompt-symbol">$</span> cat readme.md</h2>
         </div>
         <div class="about-layout">
-          <article class="panel">
-            <h3># About Me</h3>
-            <p class="body-text">
+          <article class="panel neofetch-panel">
+            <h3>neofetch</h3>
+            <div class="nf-layout">
+              <pre class="nf-ascii" id="nf-ascii" aria-hidden="true"></pre>
+              <div class="nf-info" id="nf-info"></div>
+            </div>
+          </article>
+          <article class="panel about-prose">
+            <h3>About Me</h3>
+            <p class="body-text lead-text">
               I am a Computer Science Junior at UC Davis building at the intersection of Generative AI and High-Performance Systems.
             </p>
             <p class="body-text">
@@ -199,19 +250,48 @@
               Currently, I am obsessing over low-latency infrastructure (C++, WebSockets) and designing systems that bridge the gap between complex AI models and user-friendly interfaces.
             </p>
           </article>
-          <article class="panel">
-            <h3># status.log</h3>
-            <ul id="quick-facts" class="fact-list"></ul>
+          <article class="terminal-window log-window">
+            <div class="term-titlebar">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">status.log</span>
+              <span class="status-dot" aria-hidden="true"></span>
+            </div>
+            <div class="log-body">
+              <p class="log-cmd">varun@portfolio:~$ tail -f status.log</p>
+              <ul id="quick-facts" class="log-list"></ul>
+              <p class="log-tail" aria-hidden="true"><span class="ps-cursor"></span></p>
+            </div>
+          </article>
+          <article class="panel contrib-panel" id="contrib-panel" hidden>
+            <h3>git_contributions --last-year</h3>
+            <div class="contrib-scroll">
+              <div class="contrib-grid" id="contrib-grid"></div>
+            </div>
+            <p class="contrib-legend">less <span class="cl" data-l="0"></span><span class="cl" data-l="1"></span><span class="cl" data-l="2"></span><span class="cl" data-l="3"></span><span class="cl" data-l="4"></span> more</p>
           </article>
         </div>
       </section>
 
-      <section class="section" id="contact">
+      <section class="section" id="contact" data-screen-label="Contact">
         <div class="contact-card">
-          <div>
-            <p class="prompt">$ ./contact --help</p>
+          <div class="contact-main">
+            <p class="prompt">$ ./send-message --interactive</p>
             <h2>Let's build something.</h2>
             <p class="body-text">Open to opportunities and interesting conversations.</p>
+            <form id="contact-form" class="cmd-form" novalidate>
+              <div class="cmd-field">
+                <label for="cf-from">--from</label>
+                <input id="cf-from" name="from" type="email" placeholder="you@domain.com" />
+              </div>
+              <div class="cmd-field">
+                <label for="cf-msg">--msg</label>
+                <textarea id="cf-msg" name="msg" rows="3" placeholder="&quot;your message here&quot;" required></textarea>
+              </div>
+              <div class="cmd-exec-row">
+                <button type="submit" class="button primary">./execute ↵</button>
+                <span class="cmd-note" id="cf-note">// opens your mail client — nothing is stored</span>
+              </div>
+            </form>
           </div>
           <div class="contact-links" id="contact-links"></div>
         </div>
@@ -226,14 +306,22 @@
       </footer>
     </main>
 
-    <script type="module" src="./scripts/terminal.js"></script>
-    <script>
-      document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
+    <script type="module" src="./scripts/terminal.js?v=20260808"></script>
     <!-- Vercel Speed Insights -->
     <script>
       window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/speed-insights/script.js"></script>
+    <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+      // Failsafe: if the module or a CDN fails, never strand visitors on the boot screen.
+      setTimeout(function () {
+        if (document.body.classList.contains('loading')) {
+          var boot = document.getElementById('boot-screen');
+          if (boot) boot.classList.add('hidden');
+          document.body.classList.remove('loading');
+        }
+      }, 9000);
+    </script>
   </body>
 </html>
