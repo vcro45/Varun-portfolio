@@ -53,7 +53,7 @@
 
     .term {
       position: relative; z-index: 2;
-      width: min(620px, 100%);
+      width: min(700px, 100%);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
       background: linear-gradient(150deg, rgba(0, 45, 0, 0.4) 0%, rgba(0, 20, 0, 0.3) 50%, rgba(0, 35, 0, 0.35) 100%);
@@ -75,11 +75,11 @@
     .dots i:nth-child(2) { background: rgba(255, 189, 46, 0.8); }
     .dots i:nth-child(3) { background: rgba(39, 201, 63, 0.8); }
 
-    .inner { padding: 1.75rem clamp(1.25rem, 5vw, 2.5rem) 1.5rem; text-align: center; }
-    .prompt { color: var(--green-dim); font-size: 0.9rem; text-align: left; }
+    .inner { padding: 2rem clamp(1.4rem, 5.5vw, 2.9rem) 1.75rem; text-align: center; }
+    .prompt { color: var(--green-dim); font-size: 0.95rem; text-align: left; }
 
-    .pot { margin: 1.4rem auto 0.4rem; display: inline-block; text-align: center; }
-    .steam { height: 2.2em; display: flex; justify-content: center; gap: 1.1em; font-size: 0.95rem; }
+    .pot { margin: 0.5rem auto 0.4rem; display: inline-block; text-align: center; }
+    .steam { height: 2.2em; display: flex; justify-content: center; gap: 1.1em; font-size: 1rem; }
     .steam span {
       display: inline-block; color: var(--text-muted);
       animation: rise 2.6s ease-in-out infinite;
@@ -92,13 +92,13 @@
       100% { transform: translateY(-14px) scaleX(1.4); opacity: 0; }
     }
     .pot pre {
-      font-size: 0.85rem; line-height: 1.25; color: var(--text-dim);
+      font-size: 0.9rem; line-height: 1.25; color: var(--text-dim);
       text-shadow: 0 0 12px rgba(0, 255, 65, 0.25);
     }
 
     h1 {
       margin: 1.1rem 0 0.6rem;
-      font-size: clamp(1.5rem, 6vw, 2.4rem);
+      font-size: clamp(1.6rem, 6.5vw, 2.75rem);
       letter-spacing: 0.08em;
       color: var(--green);
       text-shadow: 0 0 30px var(--green-glow);
@@ -110,28 +110,39 @@
       98% { opacity: 0.95; }
       99% { opacity: 0.8; }
     }
-    .sub { color: var(--text-dim); font-size: 0.95rem; }
+    /* Glitch burst: brief jitter + green ghost split, fired at random from JS */
+    h1.glitching { animation: flicker 4s linear infinite, glitchburst 0.36s step-end 1; }
+    @keyframes glitchburst {
+      0%, 100% { transform: translateX(0); text-shadow: 0 0 30px var(--green-glow); }
+      20% { transform: translateX(-2px); text-shadow: -3px 0 rgba(57, 255, 20, 0.85), 3px 0 rgba(0, 204, 51, 0.65), 0 0 30px var(--green-glow); }
+      40% { transform: translateX(2px);  text-shadow: 3px 0 rgba(57, 255, 20, 0.85), -3px 0 rgba(0, 204, 51, 0.65), 0 0 30px var(--green-glow); }
+      60% { transform: translateX(-1px); text-shadow: -2px 0 rgba(57, 255, 20, 0.8), 2px 0 rgba(0, 204, 51, 0.55), 0 0 30px var(--green-glow); }
+      80% { transform: translateX(1px);  text-shadow: 2px 0 rgba(57, 255, 20, 0.8), -2px 0 rgba(0, 204, 51, 0.55), 0 0 30px var(--green-glow); }
+    }
+    .sub { color: var(--text-dim); font-size: 1rem; }
 
-    .progress { margin: 1.6rem auto 0; max-width: 380px; text-align: left; }
+    .progress { margin: 1.6rem auto 0; max-width: 440px; text-align: left; }
     .plabel {
       display: flex; justify-content: space-between;
-      font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.4rem;
+      font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;
     }
+    .pmeta { margin: 0.4rem 0 0; }
+    .pmeta span:last-child { color: rgba(0, 255, 65, 0.45); }
     .ptrack {
       height: 6px; border-radius: 3px; overflow: hidden;
       background: rgba(0, 255, 65, 0.1); border: 1px solid var(--glass-border);
     }
     .pfill {
-      height: 100%; width: 82%; border-radius: 3px;
+      height: 100%; width: 94%; border-radius: 3px;
       background: linear-gradient(90deg, var(--green-dim), var(--green), var(--green-bright));
       box-shadow: 0 0 10px var(--green-glow);
       background-size: 200% 100%;
-      animation: shimmer 2.2s linear infinite, simmer 7s ease-in-out infinite;
+      animation: shimmer 2.2s linear infinite;
+      transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
     }
     @keyframes shimmer { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
-    @keyframes simmer { 0%, 100% { width: 82%; } 50% { width: 91%; } }
 
-    .log { margin-top: 1.4rem; min-height: 1.5em; font-size: 0.85rem; color: var(--text-muted); text-align: left; }
+    .log { margin-top: 2.2rem; min-height: 1.5em; font-size: 0.9rem; color: var(--text-muted); text-align: left; }
     .cursor {
       display: inline-block; width: 0.55em; height: 1em;
       background: var(--green); vertical-align: text-bottom; margin-left: 2px;
@@ -217,6 +228,7 @@
       <div class="progress" aria-hidden="true">
         <div class="plabel"><span>rebuilding portfolio</span><span>ETA: soon™</span></div>
         <div class="ptrack"><div class="pfill"></div></div>
+        <div class="plabel pmeta"><span id="pct">94%</span><span>perfectionism.exe is not responding</span></div>
       </div>
 
       <p class="log"><span id="log-text"></span><span class="cursor"></span></p>
@@ -301,6 +313,35 @@
         tick();
       };
       typeLine();
+    })();
+
+    // ---- perfectionist progress bar: wanders 94-97%, never arrives ----
+    (function () {
+      const fill = document.querySelector('.pfill');
+      const pct = document.getElementById('pct');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let val = 94;
+      const step = () => {
+        let next;
+        do { next = 94 + ((Math.random() * 4) | 0); } while (next === val);
+        val = next;
+        fill.style.width = val + '%';
+        pct.textContent = val + '%';
+        setTimeout(step, 1100 + Math.random() * 1600);
+      };
+      setTimeout(step, 1200);
+    })();
+
+    // ---- headline glitch: every ~5s, 65% chance of a 0.36s burst ----
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const h = document.querySelector('h1');
+      setInterval(() => {
+        if (Math.random() < 0.65) {
+          h.classList.add('glitching');
+          setTimeout(() => h.classList.remove('glitching'), 400);
+        }
+      }, 5000);
     })();
 
     // ---- developer login ----
