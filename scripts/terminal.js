@@ -1455,13 +1455,13 @@ const renderNeofetch = () => {
   tickUptime();
   
   // ASCII-shade the profile photo onto the panel.
-  // Tuned for assets/vprofile.jpg: wide scene crop (head + hoodie + canyon),
+  // Tuned for assets/images/vprofile.jpg: wide scene crop (head + hoodie + canyon),
   // pure luminance mapping (bright = dense = glows on dark bg), FS dithering.
   // NOTE: a chroma-weighted variant scored better on a block-density metric but
   // looked worse to the eye — don't reintroduce it.
   if (ascii) {
     const img = new Image();
-    img.src = './assets/vprofile.jpg';
+    img.src = './assets/images/vprofile.jpg';
     img.onload = () => {
       try {
         const cols = 70;

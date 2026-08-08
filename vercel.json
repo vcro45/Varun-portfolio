@@ -1,4 +1,7 @@
 {
-  "framework": null
+  "framework": null,
+  "rewrites": [
+    { "source": "/favicon.ico", "destination": "/assets/icons/favicon.ico" },
+    { "source": "/apple-touch-icon.png", "destination": "/assets/icons/apple-touch-icon.png" }
+  ]
 }
-

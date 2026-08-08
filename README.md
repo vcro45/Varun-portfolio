@@ -26,7 +26,9 @@ resume/index.html       /resume route — all resume buttons funnel here; logs a
 styles/terminal.css     All styling, animations, and responsive rules
 scripts/terminal.js     Boot sequence, audio engine, matrix rain, GSAP, rendering
 scripts/data/content.js Single source of truth for all page content
-assets/                 Profile image + resume PDF
+assets/icons/           Favicon + apple-touch icon (root URLs rewritten here)
+assets/images/          Profile image + social-preview (OG) image
+assets/resume/          Resume PDF
 docs/site-plan.md       Design & architecture reference
 vercel.json             Deploy config (framework: none)
 ```

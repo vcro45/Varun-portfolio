@@ -66,7 +66,7 @@ needing a literal interactive terminal.
   (never directly to the PDF). The page shows a brief terminal-style
   "decrypting" interstitial, loads Vercel Analytics via a queue stub
   (`window.va`/`window.vaq`) so the `/resume` pageview and `resume_view` event
-  reliably send, then redirects to `assets/VCRES1.pdf`. Pageviews of `/resume`
+  reliably send, then redirects to `assets/resume/VCRES1.pdf`. Pageviews of `/resume`
   in the Vercel dashboard are the resume-view counter.
 
 ## Accessibility / Performance
