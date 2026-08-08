@@ -301,16 +301,26 @@
         const line = lines[li % lines.length];
         li++;
         let i = 0;
-        const tick = () => {
+        const type = () => {
           if (i <= line.length) {
             el.textContent = line.slice(0, i);
             i++;
-            setTimeout(tick, 34);
+            setTimeout(type, 34);
           } else {
-            setTimeout(() => { el.textContent = ''; setTimeout(typeLine, 250); }, 1700);
+            setTimeout(erase, 1700);
           }
         };
-        tick();
+        // Backspace the line character by character before the next one.
+        const erase = () => {
+          const cur = el.textContent;
+          if (cur.length) {
+            el.textContent = cur.slice(0, -1);
+            setTimeout(erase, 16);
+          } else {
+            setTimeout(typeLine, 300);
+          }
+        };
+        type();
       };
       typeLine();
     })();
