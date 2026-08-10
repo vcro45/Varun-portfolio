@@ -168,7 +168,7 @@ export const quickFacts = [
   'Currently: Junior CS @ UC Davis (Class of 2027).',
   'Focus: Real-time systems, applied AI, full-stack product.',
   'Learning: Distributed systems & system design.',
-  'Availability: New grad SWE roles — 2027.',
+  'Availability: New grad roles — 2027.',
 ];
 
 export const heroStats = [
