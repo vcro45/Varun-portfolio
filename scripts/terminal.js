@@ -902,14 +902,21 @@ const initShowcaseDemo = (item, lines) => {
 // (SQL, AWS, OpenAI, WebSockets, RBAC… — no mark, or pulled from Simple Icons
 // for trademark reasons) renders as a mono monogram tile instead.
 const ICON_SLUGS = {
-  'Python': 'python', 'C++': 'cplusplus', 'Java': 'openjdk', 'TypeScript': 'typescript',
+  'Python': 'python', 'C': 'c', 'C++': 'cplusplus', 'Java': 'openjdk',
+  'TypeScript': 'typescript', 'JavaScript': 'javascript', 'Swift': 'swift',
   'Bash': 'gnubash', 'React': 'react', 'Next.js': 'nextdotjs', 'Tailwind CSS': 'tailwindcss',
   'GSAP': 'greensock', 'Framer Motion': 'framer', 'FastAPI': 'fastapi', 'Node.js': 'nodedotjs',
-  'Redis': 'redis', 'PostgreSQL': 'postgresql',
-  'HuggingFace': 'huggingface', 'PyTorch': 'pytorch',
-  'LangChain': 'langchain', 'Kotlin': 'kotlin', 'SwiftUI': 'swift', 'React Native': 'react',
+  'Redis': 'redis', 'PostgreSQL': 'postgresql', 'MongoDB': 'mongodb', 'Socket.IO': 'socketdotio',
+  'HuggingFace': 'huggingface', 'PyTorch': 'pytorch', 'Scikit-learn': 'scikitlearn',
+  'LangChain': 'langchain', 'LangGraph': 'langgraph', 'Claude API': 'claude',
+  'Kotlin': 'kotlin', 'SwiftUI': 'swift', 'React Native': 'react',
   'Docker': 'docker', 'GitHub Actions': 'githubactions', 'Linux': 'linux',
-  'JWT / OAuth': 'jsonwebtokens', 'OWASP Security': 'owasp',
+  'Vercel': 'vercel', 'Neon': 'neon',
+  'JWT / OAuth 2.0': 'jsonwebtokens', 'OWASP Security': 'owasp',
+  'Claude Code': 'claude', 'Claude Design': 'claude', 'Cursor': 'cursor',
+  'Figma': 'figma', 'Git': 'git',
+  // No mark on Simple Icons (removed or never existed) — monogram by design:
+  // OpenAI API, NextAuth, SQL, SSE, WebSockets, NLP, CI/CD, RBAC
 };
 
 // Bento spans over a 6-column grid, in techStack key order.
@@ -923,7 +930,8 @@ const renderStack = () => {
   const norm = (s) => s.toLowerCase().replace(/[\s.\-/]/g, '');
   // Names that appear differently in project/role stacks than in techStack keys
   const aliases = {
-    'JWT / OAuth': ['JWT', 'OAuth'],
+    'JWT / OAuth 2.0': ['JWT', 'OAuth'],
+    'OpenAI API': ['OpenAI Realtime API', 'Realtime API'],
     'OWASP Security': ['OWASP'],
     'Tailwind CSS': ['Tailwind'],
     'OpenAI Realtime API': ['Realtime API'],
@@ -1431,12 +1439,12 @@ const renderNeofetch = () => {
   const rows = [
     ['os', 'VarunOS 3.0 (terminal edition)'],
     ['host', 'UC Davis · CS Class of 2027'],
-    ['kernel', 'genai + high-performance systems'],
+    ['kernel', 'real-time systems + applied AI'],
     ['shell', 'zsh + typescript'],
     ['packages', `${pkgCount} (tech_stack.json)`],
     ['uptime', '<span id="nf-uptime">0s</span>'],
     ['resolution', `${window.innerWidth}x${window.innerHeight}`],
-    ['status', 'open: summer 2026 SWE internships'],
+    ['status', 'open: new grad roles, 2027'],
   ];
   info.innerHTML =
     `<p class="nf-user">varun<span class="nf-at">@</span>portfolio</p>` +
@@ -1711,7 +1719,7 @@ const TerminalApp = {
         const pkgCount = Object.values(techStack).reduce((n, a) => n + a.length, 0);
         this.print('varun@portfolio', 'ok');
         this.print('───────────────', 'muted');
-        this.print(`os:         VarunOS 3.0 (terminal edition)\nhost:       UC Davis · CS Class of 2027\nkernel:     genai + high-performance systems\nshell:      zsh + typescript\npackages:   ${pkgCount} (tech_stack.json)\nstatus:     open — summer 2026 SWE internships`);
+        this.print(`os:         VarunOS 3.0 (terminal edition)\nhost:       UC Davis · CS Class of 2027\nkernel:     real-time systems + applied AI\nshell:      zsh + typescript\npackages:   ${pkgCount} (tech_stack.json)\nstatus:     open — new grad roles, 2027`);
         break;
       }
       case 'matrix': {

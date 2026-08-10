@@ -1,46 +1,47 @@
 export const experience = [
   {
-    role: 'Co-Founder & Head of Engineering',
-    org: 'Lurnigo (EdTech Startup)',
-    timeframe: 'Bay Area · July 2023 - Present',
-    summary: `
-      <ul style="list-style-type: none; padding-left: 0;">
-        <li style="margin-bottom: 8px;"><b>> Engineered the "Probability Engine":</b> Architected a predictive acceptance model using Python and Pandas that ingested student activity logs and scores to calculate real-time admission probabilities with 85%+ accuracy.</li>
-        <li style="margin-bottom: 8px;"><b>> Scaled Team Operations:</b> Orchestrated the product lifecycle for a 20-person cross-functional team, establishing CI/CD pipelines (GitHub Actions) that accelerated feature deployment frequency by 40%.</li>
-        <li style="margin-bottom: 8px;"><b>> Monetization Infrastructure:</b> Built a custom content delivery system integrating Stripe for payments and the Notion API for dynamic "pay-as-you-go" learning tracks.</li>
-        <li><b>> Data-Driven Iteration:</b> Implemented granular analytics to track student progress, using insights to refine the curriculum and increase user retention by ~25% MoM.</li>
-      </ul>
-    `,
-    stack: ['React', 'Node.js', 'Python', 'Pandas', 'PostgreSQL', 'GitHub Actions', 'Stripe'],
-  },
-  {
-    role: 'Software Engineering Intern',
-    org: 'SpanIdea Systems',
-    timeframe: 'Santa Clara · Summer 2025',
-    summary: `
-      <ul style="list-style-type: none; padding-left: 0;">
-        <li style="margin-bottom: 8px;"><b>> Unified Cross-Platform Architecture:</b> Designed a "Write Once, Logic Everywhere" backend using FastAPI that served a unified API to Web (React), Android (Kotlin), and iOS (SwiftUI) clients.</li>
-        <li style="margin-bottom: 8px;"><b>> Real-Time Token Streaming:</b> Solved LLM latency issues by implementing Server-Sent Events (SSE) instead of polling, allowing AI responses to stream character-by-character (<200ms latency).</li>
-        <li style="margin-bottom: 8px;"><b>> Resilient "Offline Mode":</b> Engineered a local caching system that queues user messages during outages and automatically synchronizes conflicts upon reconnection.</li>
-        <li><b>> Production-Grade Reliability:</b> Implemented aggressive rate-limiting using Redis (token bucket) to protect OpenAI keys and designed automatic failover systems for high-traffic spikes.</li>
-      </ul>
-    `,
-    stack: ['React', 'Kotlin', 'SwiftUI', 'FastAPI', 'Redis', 'Docker', 'SSE'],
-  },
-  {
-    role: 'Web Developer',
-    org: 'Matellio',
-    timeframe: '2023',
-    summary: `
-      <ul style="list-style-type: none; padding-left: 0;">
-        <li style="margin-bottom: 8px;"><b>> Performance Optimization:</b> Transformed a legacy site into a high-performance web app, achieving a perfect 100/100 Google Lighthouse score through image optimization (WebP) and aggressive caching.</li>
-        <li style="margin-bottom: 8px;"><b>> Lead Generation Pipeline:</b> Integrated telemetry to track user behavior and redesigned the "Call to Action" flow, directly resulting in a 30% increase in inbound client inquiries.</li>
-        <li style="margin-bottom: 8px;"><b>> Headless CMS Architecture:</b> Decoupled the frontend from content management, enabling non-technical staff to update the site instantly without code changes.</li>
-        <li><b>> SEO & Accessibility:</b> Re-architected semantic HTML to meet WCAG 2.1 AA standards, significantly improving search rankings for local keywords.</li>
-      </ul>
-    `,
-    stack: ['HTML5', 'CSS3', 'JavaScript', 'Headless CMS', 'Google Analytics', 'SEO'],
-  },
+  role: 'Product Lead & Lead Engineer',
+  org: 'Zeduno',
+  timeframe: 'Remote · June 2026 – Present',
+  summary: `
+    <ul style="list-style-type: none; padding-left: 0;">
+      <li style="margin-bottom: 8px;"><b>> Shipped the full product surface:</b> Built the entire user-facing platform in Next.js, React, and TypeScript — recruiter workspace, candidate pipeline, and live interview interface — from first screen to production pilot.</li>
+      <li style="margin-bottom: 8px;"><b>> Chose determinism over the model:</b> Kept candidate ranking a weighted scoring engine written in code rather than LLM inference, so every result is reproducible and auditable. The model narrates the ranking; it never produces it.</li>
+      <li style="margin-bottom: 8px;"><b>> Architected Zed, the sourcing agent:</b> A LangGraph ReAct agent running on Claude Haiku 4.5 with 8 tools over MongoDB — searching candidates, checking pipeline status, pulling interview schedules and reports. Deliberately advisor-only: it recommends, the recruiter decides.</li>
+      <li style="margin-bottom: 8px;"><b>> Directed Zuno, the live interview assistant:</b> Real-time transcription and follow-up question suggestions during interviews, with post-call reports where every claim traces back to the moment it was said.</li>
+      <li><b>> Owned product and technical direction:</b> live with 3 client firms and 40+ recruiters, with 100K+ candidate profiles sourced and scored ahead of a pre-seed raise.</li>
+    </ul>
+  `,
+  stack: ['Next.js', 'React', 'TypeScript', 'MongoDB', 'LangGraph', 'LangChain', 'Claude API', 'Tailwind'],
+},
+{
+  role: 'Co-Founder & Lead Engineer',
+  org: 'Lurnigo (EdTech Startup)',
+  timeframe: 'Bay Area / Remote · June 2023 – June 2026',
+  summary: `
+    <ul style="list-style-type: none; padding-left: 0;">
+      <li style="margin-bottom: 8px;"><b>> Scaled to 3,000+ paid students:</b> Grew an admissions platform from zero to paying students across the USA and Australia, leading engineering and product decisions from inception through commercialization.</li>
+      <li style="margin-bottom: 8px;"><b>> Built the Probability Engine:</b> A React/Node.js system that ingests a student's profile — GPA, test scores, activities, essays — and computes real-time acceptance likelihood. It was the platform's core differentiator and the reason most students stayed.</li>
+      <li style="margin-bottom: 8px;"><b>> Automated the ops layer:</b> Wired the mentor payment pipeline from Notion straight through to Stripe, removing manual processing entirely and letting the platform scale to an 8-person team without adding admin headcount.</li>
+      <li><b>> Owned the roadmap:</b> Set feature sequencing across test prep, counsellor matching, and university discovery based on how students actually used the product.</li>
+    </ul>
+  `,
+  stack: ['React', 'Node.js', 'PostgreSQL', 'Stripe', 'Notion API', 'GitHub Actions'],
+},
+{
+  role: 'Software Engineering Intern',
+  org: 'Leap AI',
+  timeframe: 'Santa Clara · Summer 2025',
+  summary: `
+    <ul style="list-style-type: none; padding-left: 0;">
+      <li style="margin-bottom: 8px;"><b>> Led a 6-person intern team:</b> Designed, built, and shipped a full-stack AI chatbot across Web, Android, and iOS in 4 weeks — from schema design to a fully demoed, documented product.</li>
+      <li style="margin-bottom: 8px;"><b>> Built the backend:</b> FastAPI and PostgreSQL handling chat history persistence and session management, with OpenAI GPT-4 for context-aware responses and Redis caching to cut latency on repeat queries.</li>
+      <li style="margin-bottom: 8px;"><b>> Streamed responses in real time:</b> Architected Server-Sent Events on the web client so AI replies arrive token-by-token instead of landing all at once after a wait.</li>
+      <li><b>> Shipped the iOS client:</b> Built the native SwiftUI app consuming the same REST API as the web and Android clients.</li>
+    </ul>
+  `,
+  stack: ['FastAPI', 'PostgreSQL', 'Redis', 'React', 'SwiftUI', 'OpenAI API', 'SSE'],
+},
 ];
 
 export const projects = [
@@ -154,25 +155,25 @@ export const projects = [
   },
 ];
 export const techStack = {
-  Languages: ['Python', 'C++', 'Java', 'TypeScript', 'SQL', 'Bash'],
-  Frontend: ['React', 'Next.js', 'Tailwind CSS', 'GSAP', 'Framer Motion'],
-  Backend: ['FastAPI', 'Node.js', 'Redis', 'WebSockets', 'PostgreSQL', 'AWS'],
-  'AI/ML': ['OpenAI Realtime API', 'HuggingFace', 'RAG Pipelines', 'PyTorch', 'LangChain'],
-  Mobile: ['Kotlin', 'SwiftUI', 'React Native'],
-  DevOps: ['Docker', 'GitHub Actions', 'Linux', 'CI/CD'],
-  Security: ['JWT / OAuth', 'RBAC', 'OWASP Security', 'Rate Limiting'],
+  Languages: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C', 'C++', 'SQL', 'Swift'],
+  Frontend: ['React', 'Next.js', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'SwiftUI'],
+  Backend: ['Node.js', 'FastAPI', 'PostgreSQL', 'MongoDB', 'Redis', 'WebSockets', 'Socket.IO', 'SSE'],
+  'AI/ML': ['PyTorch', 'LangChain', 'LangGraph', 'OpenAI API', 'Claude API', 'HuggingFace', 'Scikit-learn', 'NLP'],
+  DevOps: ['Docker', 'GitHub Actions', 'CI/CD', 'Vercel', 'Neon', 'Linux'],
+  Security: ['JWT / OAuth 2.0', 'NextAuth', 'RBAC', 'OWASP Security'],
+  Tooling: ['Claude Code', 'Cursor', 'Claude Design', 'Figma', 'Git'],
 };
 
 export const quickFacts = [
   'Currently: Junior CS @ UC Davis (Class of 2027).',
-  'Focus: Real-time Systems, Distributed AI, & High-Frequency Engineering.',
-  'Currently Learning: Advanced C++ memory management & System Design patterns.',
-  'Availability: Summer 2026 SWE Internships.',
+  'Focus: Real-time systems, applied AI, full-stack product.',
+  'Learning: Distributed systems & system design.',
+  'Availability: New grad SWE roles — 2027.',
 ];
 
 export const heroStats = [
   { value: '0 → 1', label: 'Product Architect' },
-  { value: 'O(1)', label: 'Problem Solving' },
+  { value: 'n+1', label: 'Iterations' },
   { value: '∞', label: 'Curiosity' },
 ];
 
