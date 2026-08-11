@@ -764,10 +764,26 @@ const renderProjects = () => {
 };
 
 // ===================== PROJECT MAN-PAGE OVERLAY =====================
+const manBin = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
+const techMonogram = (tech) => {
+  const clean = tech.replace(/[^A-Za-z0-9+]/g, ' ').trim().split(/\s+/);
+  return (clean.length > 1 ? clean[0][0] + clean[1][0] : tech.slice(0, 2)).toUpperCase();
+};
+
+const techChip = (tech) => {
+  const slug = ICON_SLUGS[tech];
+  const mark = slug
+    ? `<img class="chip-logo" src="https://cdn.simpleicons.org/${slug}/00ff41" alt="" loading="lazy" width="16" height="16" onerror="this.hidden=true;this.nextElementSibling.hidden=false" /><span class="chip-mono" hidden>${techMonogram(tech)}</span>`
+    : `<span class="chip-mono">${techMonogram(tech)}</span>`;
+  return `<span class="chip chip-static">${mark}<span class="chip-name">${tech}</span></span>`;
+};
+
 const ManOverlay = {
   el: null,
   lastTrigger: null,
-  
+  current: null,
+
   init() {
     this.el = qs('#man-overlay');
     if (!this.el) return;
@@ -778,40 +794,111 @@ const ManOverlay = {
     document.addEventListener('keydown', (e) => {
       if (this.el.hidden) return;
       const typing = /^(input|textarea)$/i.test(e.target.tagName);
-      if (e.key === 'Escape' || (e.key.toLowerCase() === 'q' && !typing)) this.close();
+      if (e.key === 'Escape' || (e.key.toLowerCase() === 'q' && !typing)) { this.close(); return; }
+      if (typing) return;
+      // less-style navigation
+      const body = qs('#man-body');
+      if (e.key === 'j') body.scrollBy({ top: 56, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+      if (e.key === 'k') body.scrollBy({ top: -56, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+      if (e.key === 'g') body.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+      if (e.key === 'G') body.scrollTo({ top: body.scrollHeight, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+    });
+    // Back/forward closes or reopens the overlay to match the hash
+    window.addEventListener('popstate', () => {
+      const m = (location.hash || '').match(/^#man-([a-z0-9_]+)$/);
+      if (!m && !this.el.hidden) { this.close(true); return; }
+      if (m) {
+        const proj = projects.find((p) => manBin(p.name) === m[1]);
+        if (proj && (this.el.hidden || this.current !== proj)) this.open(proj, null, true);
+      }
     });
   },
-  
-  open(proj, trigger) {
+
+  // Open the overlay for a deep link like /#man-iplauction on page load
+  openFromHash() {
+    const m = (location.hash || '').match(/^#man-([a-z0-9_]+)$/);
+    if (!m) return;
+    const proj = projects.find((p) => manBin(p.name) === m[1]);
+    if (proj) this.open(proj, null, true);
+  },
+
+  open(proj, trigger, fromHistory) {
     if (!this.el) return;
-    this.lastTrigger = trigger || null;
-    const binName = proj.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    this.lastTrigger = trigger || this.lastTrigger;
+    this.current = proj;
+    const binName = manBin(proj.name);
     const parts = proj.blurb.split('<br>');
     const docs = proj.docs || {};
+    const manRef = `${binName.toUpperCase()}(1)`;
+    const synopsis = (proj.session || []).find((l) => l.t === 'cmd');
+    const meters = (proj.metrics || []).map((m) => `
+      <div class="meter"><span class="meter-label">${m.label}</span><span class="meter-track"><span class="meter-fill" style="--w:${Math.min(m.pct, 100)}%"></span></span><span class="meter-val">${m.value}</span></div>`).join('');
+    const chips = proj.highlight.split('·').map((t) => techChip(t.trim())).join('');
+    const links = (proj.links || []).map((l) =>
+      `<a class="man-link" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('');
+    const seeAlso = projects.filter((p) => p !== proj).map((p) =>
+      `<button class="man-see" data-man="${manBin(p.name)}">${manBin(p.name)}(1)</button>`).join('<span class="man-sep">, </span>');
+
     qs('#man-title').textContent = `man ${binName}`;
     qs('#man-body').innerHTML = `
-      <p class="man-h">NAME</p>
-      <p class="man-name">${proj.name}</p>
-      <p class="man-p man-syn">${parts[0] || ''}</p>
-      <p class="man-h">DESCRIPTION</p>
-      <p class="man-p">${parts[1] || proj.blurb}</p>
-      ${docs.why ? `<p class="man-h">WHY IT EXISTS</p><p class="man-p">${docs.why}</p>` : ''}
-      ${docs.thought ? `<p class="man-h">DESIGN NOTES</p><p class="man-p">${docs.thought}</p>` : ''}
-      ${docs.how ? `<p class="man-h">HOW IT WORKS</p><p class="man-p">${docs.how}</p>` : ''}
-      <p class="man-h">STACK</p>
-      <p class="man-p man-syn">${proj.highlight}</p>
-      <div class="man-footer"><span>varun@portfolio</span><span>press esc or q to close</span></div>`;
+      <div class="man-header man-sec" aria-hidden="true"><span>${manRef}</span><span>User Commands</span><span>${manRef}</span></div>
+      <div class="man-sec"><p class="man-h">NAME</p>
+      <p class="man-name">${proj.name}<span class="man-name-cat"> — ${parts[0] || 'project'}</span></p></div>
+      ${synopsis ? `<div class="man-sec"><p class="man-h">SYNOPSIS</p><pre class="man-code">$ ${synopsis.text}</pre></div>` : ''}
+      <div class="man-sec"><p class="man-h">DESCRIPTION</p>
+      <p class="man-p">${parts[1] || proj.blurb}</p></div>
+      ${meters ? `<div class="man-sec"><p class="man-h">METRICS</p><div class="man-meters">${meters}</div></div>` : ''}
+      ${docs.why ? `<div class="man-sec"><p class="man-h">WHY IT EXISTS</p><p class="man-p">${docs.why}</p></div>` : ''}
+      ${docs.thought ? `<div class="man-sec"><p class="man-h">DESIGN NOTES</p><p class="man-p">${docs.thought}</p></div>` : ''}
+      ${docs.how ? `<div class="man-sec"><p class="man-h">HOW IT WORKS</p><p class="man-p">${docs.how}</p></div>` : ''}
+      <div class="man-sec"><p class="man-h">STACK</p><div class="man-chips">${chips}</div></div>
+      ${links ? `<div class="man-sec"><p class="man-h">LINKS</p><div class="man-links">${links}</div></div>` : ''}
+      <div class="man-sec"><p class="man-h">SEE ALSO</p><p class="man-p man-seealso">${seeAlso}</p></div>
+      <div class="man-footer man-sec"><span>varun@portfolio</span><span>esc/q close · j/k scroll · g/G top/end</span></div>`;
+
+    // Staggered section reveal (skipped under reduced motion)
+    if (!REDUCED_MOTION) {
+      qsa('.man-sec', this.el).forEach((sec, i) => sec.style.setProperty('--d', `${i * 55}ms`));
+    }
+
+    // SEE ALSO cross-navigation
+    qsa('.man-see', this.el).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = projects.find((p) => manBin(p.name) === btn.dataset.man);
+        if (target) { SoundSystem.playClick(); this.open(target); }
+      });
+    });
+
+    // less-style status line: percent read
+    const body = qs('#man-body');
+    const status = this.el.querySelector('.man-status');
+    const updateStatus = () => {
+      const max = body.scrollHeight - body.clientHeight;
+      const pct = max <= 0 ? 100 : Math.min(100, Math.round((body.scrollTop / max) * 100));
+      if (status) status.innerHTML = `<span>manual page ${binName}(1)</span><span>${pct === 100 ? 'END' : pct + '%'}</span>`;
+    };
+    body.onscroll = updateStatus;
+    body.scrollTop = 0;
+
+    if (!fromHistory && location.hash !== `#man-${binName}`) {
+      history.pushState(null, '', `#man-${binName}`);
+    }
+
     this.el.hidden = false;
     document.body.style.overflow = 'hidden';
-    requestAnimationFrame(() => this.el.classList.add('visible'));
+    requestAnimationFrame(() => { this.el.classList.add('visible'); updateStatus(); });
     this.el.querySelector('.man-close').focus();
   },
-  
-  close() {
+
+  close(fromHistory) {
     if (!this.el || this.el.hidden) return;
     this.el.classList.remove('visible');
     document.body.style.overflow = '';
+    this.current = null;
     setTimeout(() => { this.el.hidden = true; }, 250);
+    if (!fromHistory && /^#man-/.test(location.hash)) {
+      history.pushState(null, '', location.pathname);
+    }
     if (this.lastTrigger) this.lastTrigger.focus();
   }
 };
@@ -911,7 +998,8 @@ const ICON_SLUGS = {
   'LangChain': 'langchain', 'LangGraph': 'langgraph', 'Claude API': 'claude',
   'Kotlin': 'kotlin', 'SwiftUI': 'swift', 'React Native': 'react',
   'Docker': 'docker', 'GitHub Actions': 'githubactions', 'Linux': 'linux',
-  'Vercel': 'vercel', 'Neon': 'neon',
+  'Vercel': 'vercel', 'Neon': 'neon', 'Drizzle ORM': 'drizzle', 'Turborepo': 'turborepo',
+  'NumPy': 'numpy', 'SciPy': 'scipy',
   'JWT / OAuth 2.0': 'jsonwebtokens', 'OWASP Security': 'owasp',
   'Claude Code': 'claude', 'Claude Design': 'claude', 'Cursor': 'cursor',
   'Figma': 'figma', 'Git': 'git',
@@ -1331,6 +1419,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderNeofetch();
   renderContrib();
   ManOverlay.init();
+  ManOverlay.openFromHash();
   
   // Initialize effects
   initMatrixRain();

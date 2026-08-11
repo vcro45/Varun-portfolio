@@ -1557,8 +1557,8 @@ p {
 }
 
 .man-window {
-  width: min(760px, 100%);
-  max-height: min(82vh, 720px);
+  width: min(860px, 100%);
+  max-height: min(86vh, 780px);
   display: flex;
   flex-direction: column;
   background: rgba(2, 12, 2, 0.96);
@@ -1580,6 +1580,31 @@ p {
   padding: 1.75rem 2rem 2rem;
 }
 
+/* Staggered section reveal while the overlay opens */
+.man-sec {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease var(--d, 0ms), transform 0.45s ease var(--d, 0ms);
+}
+
+#man-overlay.visible .man-sec {
+  opacity: 1;
+  transform: none;
+}
+
+/* Classic troff triple header: NAME(1)  User Commands  NAME(1) */
+.man-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.1);
+}
+
 .man-body .man-h {
   font-size: 0.7rem;
   letter-spacing: 0.22em;
@@ -1587,7 +1612,8 @@ p {
   margin: 1.5rem 0 0.45rem;
 }
 
-.man-body .man-h:first-child {
+.man-body .man-sec:first-child .man-h,
+.man-body .man-sec:nth-child(2) .man-h {
   margin-top: 0;
 }
 
@@ -1595,6 +1621,99 @@ p {
   font-size: 1.35rem;
   color: var(--green);
   text-shadow: 0 0 20px var(--green-glow);
+}
+
+.man-name-cat {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-shadow: none;
+}
+
+.man-code {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--green-bright);
+  background: rgba(0, 255, 65, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.man-meters {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 480px;
+}
+
+#man-overlay.visible .man-meters .meter-fill {
+  width: var(--w);
+}
+
+.man-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.man-chips .chip-static {
+  cursor: default;
+}
+
+.man-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.man-link {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  background: rgba(0, 255, 65, 0.05);
+  transition: all 250ms ease;
+}
+
+.man-link:hover {
+  border-color: var(--green);
+  background: rgba(0, 255, 65, 0.12);
+  box-shadow: 0 0 16px rgba(0, 255, 65, 0.2);
+}
+
+.man-seealso .man-see {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--green-dim);
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.man-seealso .man-see:hover {
+  color: var(--green-bright);
+  text-decoration: underline;
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+.man-sep {
+  color: var(--text-muted);
+}
+
+/* less-style status line pinned under the scroll area */
+.man-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 2rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(0, 255, 65, 0.12);
+  background: rgba(0, 255, 65, 0.04);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .man-body .man-p {
