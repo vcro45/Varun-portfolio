@@ -738,7 +738,10 @@ const renderProjects = () => {
         <p class="ps-desc">${description}</p>
         ${meters ? `<div class="ps-meters">${meters}</div>` : ''}
         <p class="ps-syn">${proj.highlight}</p>
-        <button class="ps-man-btn" aria-haspopup="dialog">$ man ${binName}</button>
+        <div class="ps-actions">
+          <button class="ps-man-btn" aria-haspopup="dialog">$ man ${binName}</button>
+          ${(proj.links || []).map((l) => `<a class="ps-link" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}
+        </div>
       </div>
       <div class="ps-demo">
         <div class="terminal-window">
@@ -999,7 +1002,8 @@ const ICON_SLUGS = {
   'Kotlin': 'kotlin', 'SwiftUI': 'swift', 'React Native': 'react',
   'Docker': 'docker', 'GitHub Actions': 'githubactions', 'Linux': 'linux',
   'Vercel': 'vercel', 'Neon': 'neon', 'Drizzle ORM': 'drizzle', 'Turborepo': 'turborepo',
-  'NumPy': 'numpy', 'SciPy': 'scipy',
+  'NumPy': 'numpy', 'SciPy': 'scipy', 'Pandas': 'pandas',
+  'Vanilla JS': 'javascript', 'CSS': 'css',
   'JWT / OAuth 2.0': 'jsonwebtokens', 'OWASP Security': 'owasp',
   'Claude Code': 'claude', 'Claude Design': 'claude', 'Cursor': 'cursor',
   'Figma': 'figma', 'Git': 'git',

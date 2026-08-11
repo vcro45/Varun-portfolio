@@ -50,6 +50,7 @@ export const projects = [
     blurb:
       'Real-Time Multiplayer<br>A live fantasy cricket auction you run with friends. Ten people join a room, take a franchise, and bid against each other in real time — one shared clock, one shared ledger, and a server that decides what actually happened.',
     highlight: 'Next.js · TypeScript · Node.js · Socket.IO · PostgreSQL · Drizzle ORM · Turborepo',
+    links: [{ label: 'live', href: 'https://iplmkauc.vercel.app/' }],
     metrics: [
       { label: 'concurrent bidders', value: '10 per room', pct: 80 },
       { label: 'state propagation', value: 'sub-100ms', pct: 92 },
@@ -77,6 +78,7 @@ export const projects = [
     blurb:
       'Full-Stack Platform<br>A UC Davis–only platform for the things students actually need — course and professor reviews, lost and found, and a campus board. Verified by university email, but nobody posts under their real name.',
     highlight: 'Next.js · TypeScript · PostgreSQL · Drizzle ORM · NextAuth · GitHub Actions · Neon',
+    links: [{ label: 'live', href: 'https://pro-ro.vercel.app/' }],
     metrics: [
       { label: 'schema', value: '8+ related entities', pct: 80 },
       { label: 'status', value: 'V1 · test users', pct: 70 },
@@ -103,6 +105,7 @@ export const projects = [
     blurb:
       'Applied ML + Signal Processing<br>A wearable ECG system that watches for atrial fibrillation continuously — the kind that only shows up in short bursts and hides from a ten-second reading at the clinic. Built in 24 hours at HackDavis 2026.',
     highlight: 'Python · PyTorch · SwiftUI · NumPy · SciPy · MIT-BIH',
+    links: [{ label: 'repo', href: 'https://github.com/vcro45/CardioSense' }],
     metrics: [
       { label: 'accuracy', value: '90.9%', pct: 90.9 },
       { label: 'macro-F1', value: '0.907', pct: 90.7 },
@@ -129,44 +132,49 @@ export const projects = [
   {
     name: 'Fake News Classifier',
     blurb:
-      'NLP Research + ML<br>An end-to-end misinformation detection pipeline. Trained on 44k articles using DistilBERT transformers vs. TF-IDF baselines to achieve 98.8% accuracy.',
-    highlight: 'Python · PyTorch · HuggingFace · Scikit-learn · Pandas',
+      'NLP + Model Evaluation<br>An end-to-end misinformation detection pipeline benchmarking a fine-tuned DistilBERT against a classical TF-IDF baseline on 44,898 labeled articles — built to measure the gap honestly rather than chase a number.',
+    highlight: 'Python · PyTorch · HuggingFace · Scikit-learn · LIME · Pandas',
+    links: [{ label: 'repo', href: 'https://github.com/vcro45/Fake-News-Classification' }],
     metrics: [
-      { label: 'accuracy', value: '98.8%', pct: 98.8 },
-      { label: 'corpus', value: '44k articles', pct: 66 },
+      { label: 'accuracy', value: '99.0%', pct: 99 },
+      { label: 'corpus', value: '44,898 articles', pct: 70 },
+      { label: 'vs. full BERT', value: '3x cheaper inference', pct: 85 },
     ],
     session: [
-      { t: 'cmd', text: 'python classify.py --model distilbert' },
-      { t: 'muted', text: 'loading checkpoint ··· 44k-article corpus' },
-      { t: 'ok', text: '● model ready (f1 0.988)' },
-      { t: 'out', text: '"Scientists publish new study…"   → REAL  0.97' },
-      { t: 'err', text: '"Miracle cure they banned…"       → FAKE  0.99' },
-      { t: 'out', text: '"City council approves budget…"   → REAL  0.94' },
-      { t: 'muted', text: 'baseline tf-idf: 0.912 · distilbert: 0.988 ✓' },
+      { t: 'cmd', text: 'python evaluate.py --model distilbert --baseline tfidf' },
+      { t: 'muted', text: 'corpus 44,898 articles ··· stratified 80/20 split' },
+      { t: 'out', text: 'tf-idf + logreg      acc 0.912   f1 0.911   roc-auc 0.968' },
+      { t: 'out', text: 'distilbert (tuned)   acc 0.990   f1 0.990   roc-auc 0.999' },
+      { t: 'ok', text: '● baseline → transformer:  +7.8pts accuracy' },
+      { t: 'muted', text: 'running lime ··· explaining 200 held-out predictions' },
+      { t: 'out', text: 'top attributions skew toward source-style tokens, not claims' },
+      { t: 'err', text: 'caveat: corpus is cleanly separable — 0.99 flatters the model' },
     ],
     docs: {
-      why: 'Misinformation spreads faster than manual fact-checking can keep up. I wanted to know — with numbers, not vibes — how much modern transformers actually improve detection over classical NLP.',
-      thought: 'The point was the comparison, not just the score: the same 44k-article corpus, the same splits, DistilBERT fine-tuning vs a TF-IDF + classical-ML baseline. Keeping the baseline honest makes the 0.912 → 0.988 gap a real finding instead of a leaderboard number.',
-      how: 'An end-to-end pipeline — scraping/cleaning with Pandas, tokenization, HuggingFace fine-tuning in PyTorch, and a Scikit-learn baseline track — evaluated on held-out data for the 98.8% final accuracy.',
+      why: 'Misinformation moves faster than anyone can fact-check it by hand, and transformers are the obvious tool to point at the problem. What I actually wanted to know was narrower and more answerable: how much does a fine-tuned transformer really buy you over a classical NLP baseline on the same data, and can you tell what either of them is keying on.',
+      thought: 'A single accuracy number tells you almost nothing without something to compare it against, so the baseline was the point of the project rather than a formality — same corpus, same splits, TF-IDF with a logistic regression head against a fine-tuned DistilBERT, and no tuning of one that wasn’t matched on the other. Then LIME on top, because I wanted to see which tokens were driving predictions. That turned out to be the most useful part: much of the signal sits in stylistic and source-level artifacts of how the two classes were collected, not in anything resembling a factual claim. Which reframes the headline number honestly — 99% here is a statement about a cleanly separable dataset, not evidence that the model would survive contact with real-world text. Being able to say that precisely is worth more than the score.',
+      how: 'Cleaning and tokenization in Pandas, a Scikit-learn TF-IDF and logistic regression track as the control, and DistilBERT fine-tuned in PyTorch through HuggingFace as the treatment — evaluated on held-out data with accuracy, F1, ROC-AUC, and precision-recall curves rather than accuracy alone. LIME provides per-prediction feature attribution. DistilBERT was the deliberate choice over full BERT: roughly 3x cheaper inference for effectively no accuracy cost on a task this size, which matters more than a fraction of a point when the pipeline has to run locally.',
     },
   },
   {
-    name: 'Portfolio Website',
+    name: 'This Site',
     blurb:
-      'Creative Engineering<br>A cinematic, terminal-themed developer experience. Hand-built with zero frameworks — vanilla JS, a canvas matrix-rain background, a Web Audio ambient engine, and custom GSAP motion design.',
-    highlight: 'HTML · CSS · Vanilla JS · GSAP · Web Audio API',
+      'Creative Engineering<br>A terminal you can actually use — boot sequence, working command line, live project demos. Hand-built with no framework: vanilla JS, a canvas matrix rain, GSAP motion, and a Web Audio ambient engine.',
+    highlight: 'Vanilla JS · GSAP · Canvas · Web Audio API · CSS',
+    links: [{ label: 'repo', href: 'https://github.com/vcro45/Varun-portfolio' }],
     session: [
       { t: 'cmd', text: './init_varun.exe --theme terminal' },
-      { t: 'muted', text: 'boot sequence ··· matrix rain @ 20fps (rAF)' },
-      { t: 'ok', text: '● zero frameworks · 100% vanilla JS' },
+      { t: 'muted', text: 'boot sequence ··· matrix rain @ rAF · DPR-aware' },
+      { t: 'ok', text: '● zero frameworks — every effect hand-rolled' },
       { t: 'out', text: 'gsap: scroll timelines armed' },
       { t: 'out', text: 'web audio: ambient engine standby' },
+      { t: 'out', text: 'prefers-reduced-motion: respected' },
       { t: 'muted', text: 'you are looking at it right now.' },
     ],
     docs: {
-      why: 'Most developer portfolios are the same template with different names. This one is meant to be evidence of craft — if the site itself isn\u2019t interesting to inspect, why would the projects be?',
-      thought: 'The terminal isn\u2019t decoration — it\u2019s the navigation model: a boot sequence, a working command line (try Ctrl+K), git-log experience, live project demos. Zero frameworks was a deliberate constraint to keep every effect hand-built and understood.',
-      how: 'Vanilla JS modules, a canvas matrix rain (rAF, DPR-aware), GSAP scroll choreography, a Web Audio ambient engine, and CSS-variable-driven 3D tilt — all respecting prefers-reduced-motion.',
+      why: 'Every other project here you have to take my word for. This one you\u2019re inside of. If the site itself isn\u2019t worth inspecting, that says something about the rest of the work.',
+      thought: 'The terminal isn\u2019t a skin over a normal portfolio — it\u2019s the navigation. There\u2019s a boot sequence, a real command line (Ctrl+K), git-log styled experience, and project demos that run rather than screenshot. No framework was a constraint I set deliberately: it meant every animation, every state transition, and every performance problem was mine to understand rather than inherited from a library.',
+      how: 'Vanilla JS modules, a canvas matrix rain driven by requestAnimationFrame and scaled for device pixel ratio, GSAP scroll choreography, a Web Audio ambient engine, and CSS-variable-driven 3D tilt — all gated behind prefers-reduced-motion.',
     },
   },
 ];
