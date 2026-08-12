@@ -1642,30 +1642,66 @@ const initContactForm = () => {
   const form = qs('#contact-form');
   if (!form) return;
   const note = qs('#cf-note');
+  const fromEl = qs('#cf-from');
+  const msgEl = qs('#cf-msg');
+  const btn = form.querySelector('button[type="submit"]');
   const defaultNote = note ? note.textContent : '';
-  form.addEventListener('submit', (e) => {
+
+  const setNote = (text, isError) => {
+    if (!note) return;
+    note.textContent = text;
+    note.classList.toggle('cmd-error', !!isError);
+  };
+
+  // Typing again clears a standing error
+  [fromEl, msgEl].forEach((el) => el.addEventListener('input', () => {
+    if (note && note.classList.contains('cmd-error')) setNote(defaultNote, false);
+  }));
+
+  // Ctrl/⌘+Enter executes from inside the textarea
+  msgEl.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') form.requestSubmit();
+  });
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const from = qs('#cf-from').value.trim();
-    const msg = qs('#cf-msg').value.trim();
-    if (!msg) {
-      if (note) {
-        note.textContent = '// error: --msg is required';
-        note.classList.add('cmd-error');
-      }
-      qs('#cf-msg').focus();
+    const from = fromEl.value.trim();
+    const msg = msgEl.value.trim();
+    if (!msg) { setNote('// error: --msg is required', true); msgEl.focus(); return; }
+    if (!from || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) {
+      setNote('// error: --from needs a valid email (so I can reply)', true);
+      fromEl.focus();
       return;
     }
-    if (note) {
-      note.classList.remove('cmd-error');
-      note.textContent = '// launching mail client...';
-    }
+    // Honeypot: humans never see this field; bots fill it
+    const hp = qs('#cf-hp');
+    if (hp && hp.value) { setNote('// sent', false); form.reset(); return; }
+
     SoundSystem.playClick();
-    const subject = encodeURIComponent(from ? `Message from ${from}` : 'Hello from your portfolio');
-    const body = encodeURIComponent(msg + (from ? `\n\n— ${from}` : ''));
-    window.location.href = `mailto:cvarun4545@gmail.com?subject=${subject}&body=${body}`;
-    setTimeout(() => {
-      if (note) note.textContent = defaultNote;
-    }, 4000);
+    btn.disabled = true;
+    setNote('// sending...', false);
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/cvarun4545@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email: from,
+          message: msg,
+          _subject: `Portfolio contact — ${from}`,
+          _template: 'table',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || 'send failed');
+      setNote("// sent — I'll get back to you · exit 0", false);
+      form.reset();
+      setTimeout(() => setNote(defaultNote, false), 8000);
+    } catch (err) {
+      // Keep their text in the form — nothing typed is ever lost
+      setNote('// error: send failed — email me at cvarun4545@gmail.com (your message is still here)', true);
+    } finally {
+      btn.disabled = false;
+    }
   });
 };
 

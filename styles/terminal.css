@@ -1445,6 +1445,16 @@ p {
 }
 
 /* "$ man <project>" read-more button */
+/* Honeypot — visually gone, still in the form for bots to trip on */
+.cf-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .ps-actions {
   display: flex;
   align-items: center;

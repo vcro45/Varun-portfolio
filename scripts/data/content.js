@@ -204,7 +204,7 @@ export const heroStats = [
 export const contactLinks = [
   { label: 'Resume', href: '/resume', newTab: true },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/varunc4545' },
-  { label: 'Email', href: 'mailto:cvarun4545@gmail.com' },
+  { label: 'GitHub', href: 'https://github.com/vcro45' },
 ];
 
 // Set to your GitHub username to light up the contribution graph in #about.

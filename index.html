@@ -32,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles/terminal.css?v=20260811-2" />
+    <link rel="stylesheet" href="./styles/terminal.css?v=20260812" />
     <!-- GSAP for smooth animations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -296,9 +296,10 @@
                 <label for="cf-msg">--msg</label>
                 <textarea id="cf-msg" name="msg" rows="3" placeholder="&quot;your message here&quot;" required></textarea>
               </div>
+              <input id="cf-hp" class="cf-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <div class="cmd-exec-row">
                 <button type="submit" class="button primary">./execute ↵</button>
-                <span class="cmd-note" id="cf-note">// opens your mail client — nothing is stored</span>
+                <span class="cmd-note" id="cf-note" aria-live="polite">// lands straight in my inbox — no mail client needed</span>
               </div>
             </form>
           </div>
@@ -317,7 +318,7 @@
       </footer>
     </main>
 
-    <script type="module" src="./scripts/terminal.js?v=20260811-2"></script>
+    <script type="module" src="./scripts/terminal.js?v=20260812"></script>
     <!-- Vercel Speed Insights -->
     <script>
       window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
