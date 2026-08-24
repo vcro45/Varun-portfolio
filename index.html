@@ -2,6 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- MAINTENANCE TOGGLE — flip to true to curtain the site behind /soon/
+         (dev login on the soon page grants permanent pass-through) -->
+    <script>
+      var MAINTENANCE_MODE = false;
+      if (MAINTENANCE_MODE) {
+        (function () {
+          var allowed = false;
+          try { allowed = localStorage.getItem('devAccess') === 'granted'; } catch (e) {}
+          if (!allowed) location.replace('/soon/');
+        })();
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>varun@portfolio:~$</title>
     <meta name="description" content="I build real-time systems and AI products — the kind that break in interesting ways when real people actually use them. CS junior at UC Davis · new grad 2027." />

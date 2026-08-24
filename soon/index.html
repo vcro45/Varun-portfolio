@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>varun is cooking</title>
+  <meta name="description" content="Something new is simmering. Back soon." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#050505" />
+  <link rel="icon" href="/assets/icons/favicon.ico" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --green: #00ff41;
+      --green-bright: #39ff14;
+      --green-dim: #00cc33;
+      --green-glow: rgba(0, 255, 65, 0.5);
+      --text-dim: rgba(0, 255, 65, 0.75);
+      --text-muted: rgba(0, 255, 65, 0.65);
+      --glass-border: rgba(0, 255, 65, 0.15);
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+    }
+    body {
+      font-family: var(--font-mono);
+      background: var(--bg);
+      color: var(--green);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow: hidden;
+    }
+    #rain { position: fixed; inset: 0; opacity: 0.22; z-index: 0; }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0.3;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px,
+        rgba(0, 0, 0, 0.12) 2px, rgba(0, 0, 0, 0.12) 4px);
+    }
+    .orb {
+      position: fixed; z-index: 0; width: 640px; height: 640px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 65, 0.14) 0%, transparent 70%);
+      top: -220px; left: 50%; transform: translateX(-50%); pointer-events: none;
+    }
+
+    .term {
+      position: relative; z-index: 2;
+      width: min(700px, 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      background: linear-gradient(150deg, rgba(0, 45, 0, 0.4) 0%, rgba(0, 20, 0, 0.3) 50%, rgba(0, 35, 0, 0.35) 100%);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.45), 0 0 60px rgba(0, 255, 65, 0.06),
+        inset 0 1px 0 rgba(0, 255, 65, 0.08);
+      overflow: hidden;
+    }
+    .bar {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--glass-border);
+      font-size: 0.75rem; color: var(--text-muted);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(0, 255, 65, 0.25); }
+    .dots i:first-child { background: rgba(255, 95, 86, 0.8); }
+    .dots i:nth-child(2) { background: rgba(255, 189, 46, 0.8); }
+    .dots i:nth-child(3) { background: rgba(39, 201, 63, 0.8); }
+
+    .inner { padding: 2rem clamp(1.4rem, 5.5vw, 2.9rem) 1.75rem; text-align: center; }
+    .prompt { color: var(--green-dim); font-size: 0.95rem; text-align: left; }
+
+    .pot { margin: 0.5rem auto 0.4rem; display: inline-block; text-align: center; }
+    .steam { height: 2.2em; display: flex; justify-content: center; gap: 1.1em; font-size: 1rem; }
+    .steam span {
+      display: inline-block; color: var(--text-muted);
+      animation: rise 2.6s ease-in-out infinite;
+    }
+    .steam span:nth-child(2) { animation-delay: 0.9s; }
+    .steam span:nth-child(3) { animation-delay: 1.7s; }
+    @keyframes rise {
+      0%   { transform: translateY(10px) scaleX(1);   opacity: 0; }
+      35%  { opacity: 0.9; }
+      100% { transform: translateY(-14px) scaleX(1.4); opacity: 0; }
+    }
+    .pot pre {
+      font-size: 0.9rem; line-height: 1.25; color: var(--text-dim);
+      text-shadow: 0 0 12px rgba(0, 255, 65, 0.25);
+    }
+
+    h1 {
+      margin: 1.1rem 0 0.6rem;
+      font-size: clamp(1.6rem, 6.5vw, 2.75rem);
+      letter-spacing: 0.08em;
+      color: var(--green);
+      text-shadow: 0 0 30px var(--green-glow);
+      animation: flicker 4s linear infinite;
+    }
+    @keyframes flicker {
+      0%, 96%, 100% { opacity: 1; }
+      97% { opacity: 0.75; }
+      98% { opacity: 0.95; }
+      99% { opacity: 0.8; }
+    }
+    /* Glitch burst: brief jitter + green ghost split, fired at random from JS */
+    h1.glitching { animation: flicker 4s linear infinite, glitchburst 0.36s step-end 1; }
+    @keyframes glitchburst {
+      0%, 100% { transform: translateX(0); text-shadow: 0 0 30px var(--green-glow); }
+      20% { transform: translateX(-2px); text-shadow: -3px 0 rgba(57, 255, 20, 0.85), 3px 0 rgba(0, 204, 51, 0.65), 0 0 30px var(--green-glow); }
+      40% { transform: translateX(2px);  text-shadow: 3px 0 rgba(57, 255, 20, 0.85), -3px 0 rgba(0, 204, 51, 0.65), 0 0 30px var(--green-glow); }
+      60% { transform: translateX(-1px); text-shadow: -2px 0 rgba(57, 255, 20, 0.8), 2px 0 rgba(0, 204, 51, 0.55), 0 0 30px var(--green-glow); }
+      80% { transform: translateX(1px);  text-shadow: 2px 0 rgba(57, 255, 20, 0.8), -2px 0 rgba(0, 204, 51, 0.55), 0 0 30px var(--green-glow); }
+    }
+    .sub { color: var(--text-dim); font-size: 1rem; }
+
+    .progress { margin: 1.6rem auto 0; max-width: 440px; text-align: left; }
+    .plabel {
+      display: flex; justify-content: space-between;
+      font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.4rem;
+    }
+    .pmeta { margin: 0.4rem 0 0; }
+    .pmeta span:last-child { color: rgba(0, 255, 65, 0.45); }
+    .ptrack {
+      height: 6px; border-radius: 3px; overflow: hidden;
+      background: rgba(0, 255, 65, 0.1); border: 1px solid var(--glass-border);
+    }
+    .pfill {
+      height: 100%; width: 94%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--green-dim), var(--green), var(--green-bright));
+      box-shadow: 0 0 10px var(--green-glow);
+      background-size: 200% 100%;
+      animation: shimmer 2.2s linear infinite;
+      transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes shimmer { 0% { background-position: 0% 0; } 100% { background-position: 200% 0; } }
+
+    .log { margin-top: 2.2rem; min-height: 1.5em; font-size: 0.9rem; color: var(--text-muted); text-align: left; }
+    .cursor {
+      display: inline-block; width: 0.55em; height: 1em;
+      background: var(--green); vertical-align: text-bottom; margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .links {
+      margin-top: 1.7rem; padding-top: 1.1rem;
+      border-top: 1px solid rgba(0, 255, 65, 0.08);
+      display: flex; justify-content: center; gap: 2rem; font-size: 0.8rem;
+    }
+    a { color: var(--green-dim); text-decoration: none; transition: all 250ms ease; }
+    a:hover { color: var(--green-bright); text-shadow: 0 0 16px var(--green-glow); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px;
+    }
+
+    /* Developer login */
+    #dev-chip {
+      position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 5;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: var(--text-muted); background: rgba(0, 20, 0, 0.6);
+      border: 1px solid var(--glass-border); border-radius: 50px;
+      cursor: pointer; backdrop-filter: blur(12px); transition: all 250ms ease;
+    }
+    #dev-chip:hover { color: var(--green); border-color: var(--green-dim); box-shadow: 0 0 18px rgba(0, 255, 65, 0.15); }
+    #login-row {
+      margin-top: 1.1rem; display: none; align-items: center; gap: 0.5rem;
+      text-align: left; font-size: 0.85rem;
+    }
+    #login-row.open { display: flex; }
+    #login-row label { color: var(--green-dim); white-space: nowrap; }
+    #pass {
+      flex: 1; min-width: 0; background: rgba(0, 255, 65, 0.06);
+      border: 1px solid var(--glass-border); border-radius: 6px;
+      color: var(--green); font-family: var(--font-mono); font-size: 0.85rem;
+      padding: 0.45rem 0.6rem; caret-color: var(--green);
+    }
+    #pass:focus { border-color: var(--green-dim); outline: none; box-shadow: 0 0 14px rgba(0, 255, 65, 0.12); }
+    #login-msg { margin-top: 0.5rem; font-size: 0.78rem; min-height: 1.2em; text-align: left; color: var(--text-muted); }
+    .denied { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .steam span, .pfill, h1, .cursor { animation: none !important; }
+      #rain { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+  <div class="orb"></div>
+
+  <main class="term" role="main">
+    <div class="bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>varun@portfolio: ~ — maintenance mode</span>
+    </div>
+    <div class="inner">
+      <p class="prompt">$ ./status --live</p>
+
+      <div class="pot" aria-hidden="true">
+        <div class="steam"><span>(</span><span>)</span><span>(</span></div>
+        <pre>
+  ____________________
+ (                    )
+ |    v2.0 · stew     |
+  \__________________/
+    \______________/</pre>
+      </div>
+
+      <h1>VARUN IS COOKING</h1>
+      <p class="sub">something new is simmering — we'll be back soon.</p>
+
+      <div class="progress" aria-hidden="true">
+        <div class="plabel"><span>rebuilding portfolio</span><span>ETA: soon™</span></div>
+        <div class="ptrack"><div class="pfill"></div></div>
+        <div class="plabel pmeta"><span id="pct">94%</span><span>perfectionism.exe is not responding</span></div>
+      </div>
+
+      <p class="log"><span id="log-text"></span><span class="cursor"></span></p>
+
+      <form id="login-row" autocomplete="off">
+        <label for="pass">root@portfolio:~$ passphrase:</label>
+        <input id="pass" type="password" aria-label="Developer passphrase" />
+      </form>
+      <p id="login-msg" role="status"></p>
+
+      <div class="links">
+        <a href="mailto:cvarun4545@gmail.com">./email</a>
+      </div>
+    </div>
+  </main>
+
+  <button id="dev-chip" aria-label="Developer login">&gt;_ dev</button>
+
+  <script>
+    // ---- mini matrix rain ----
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const c = document.getElementById('rain');
+      const ctx = c.getContext('2d');
+      const chars = 'アイウエオカキクケコ0123456789<>{}[]$#@'.split('');
+      const size = 13;
+      const drops = [];
+      const resize = () => {
+        c.width = innerWidth; c.height = innerHeight;
+        const cols = Math.floor(c.width / size);
+        while (drops.length < cols) drops.push(Math.floor(Math.random() * (c.height / size)));
+        drops.length = cols;
+      };
+      resize();
+      addEventListener('resize', resize);
+      let last = 0;
+      const draw = (now) => {
+        if (now - last >= 60) {
+          last = now;
+          ctx.fillStyle = 'rgba(5, 5, 5, 0.07)';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.font = size + 'px JetBrains Mono, monospace';
+          for (let i = 0; i < drops.length; i++) {
+            ctx.fillStyle = 'rgba(0, 255, 65, ' + (Math.random() * 0.4 + 0.1) + ')';
+            ctx.fillText(chars[(Math.random() * chars.length) | 0], i * size, drops[i] * size);
+            if (drops[i] * size > c.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+          }
+        }
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    })();
+
+    // ---- rotating cooking log ----
+    (function () {
+      const lines = [
+        'chopping fresh content...',
+        'simmering new projects...',
+        'reducing latency to a glaze...',
+        'seasoning the tech stack...',
+        'plating pixels...',
+        'taste-testing in prod...'
+      ];
+      const el = document.getElementById('log-text');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let li = 0;
+      if (reduced) { el.textContent = lines[0]; return; }
+      const typeLine = () => {
+        const line = lines[li % lines.length];
+        li++;
+        let i = 0;
+        const type = () => {
+          if (i <= line.length) {
+            el.textContent = line.slice(0, i);
+            i++;
+            setTimeout(type, 34);
+          } else {
+            setTimeout(erase, 1700);
+          }
+        };
+        // Backspace the line character by character before the next one.
+        const erase = () => {
+          const cur = el.textContent;
+          if (cur.length) {
+            el.textContent = cur.slice(0, -1);
+            setTimeout(erase, 16);
+          } else {
+            setTimeout(typeLine, 300);
+          }
+        };
+        type();
+      };
+      typeLine();
+    })();
+
+    // ---- perfectionist progress bar: wanders 94-97%, never arrives ----
+    (function () {
+      const fill = document.querySelector('.pfill');
+      const pct = document.getElementById('pct');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let val = 94;
+      const step = () => {
+        let next;
+        do { next = 94 + ((Math.random() * 4) | 0); } while (next === val);
+        val = next;
+        fill.style.width = val + '%';
+        pct.textContent = val + '%';
+        setTimeout(step, 1100 + Math.random() * 1600);
+      };
+      setTimeout(step, 1200);
+    })();
+
+    // ---- headline glitch: every ~5s, 65% chance of a 0.36s burst ----
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const h = document.querySelector('h1');
+      setInterval(() => {
+        if (Math.random() < 0.65) {
+          h.classList.add('glitching');
+          setTimeout(() => h.classList.remove('glitching'), 400);
+        }
+      }, 5000);
+    })();
+
+    // ---- developer login ----
+    (function () {
+      const HASH = 'ca7cd7877e3c5b2dd04233ec075f31b2754e2ea87b3a06e544845692792edbf2';
+      const chip = document.getElementById('dev-chip');
+      const row = document.getElementById('login-row');
+      const pass = document.getElementById('pass');
+      const msg = document.getElementById('login-msg');
+
+      chip.addEventListener('click', () => {
+        row.classList.toggle('open');
+        if (row.classList.contains('open')) pass.focus();
+      });
+
+      const sha256 = async (text) => {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      };
+
+      row.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const attempt = pass.value.trim();
+        if (!attempt) return;
+        let ok = false;
+        try { ok = (await sha256(attempt)) === HASH; } catch (err) { ok = false; }
+        if (ok) {
+          try { localStorage.setItem('devAccess', 'granted'); } catch (err) {}
+          msg.textContent = 'access granted — firing up the kitchen...';
+          msg.style.color = 'var(--green-bright)';
+          setTimeout(() => location.replace('/'), 700);
+        } else {
+          pass.value = '';
+          row.classList.remove('denied');
+          void row.offsetWidth;
+          row.classList.add('denied');
+          msg.textContent = 'access denied — the chef is busy.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
