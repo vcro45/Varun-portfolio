@@ -87,18 +87,6 @@ soon/               maintenance page, off unless the flag says otherwise
 docs/site-plan.md   design and architecture reference
 ```
 
-## Maintenance mode
-
-There's a flag at the top of `index.html`:
-
-```js
-var MAINTENANCE_MODE = false;
-```
-
-Flip it to `true` and everyone lands on `/soon/` instead of the site while I'm
-rebuilding something. The soon page has a dev login so I can still get in and
-see my own work.
-
 ---
 
 The code is here to read. If you want to borrow a piece of it, go ahead — just
