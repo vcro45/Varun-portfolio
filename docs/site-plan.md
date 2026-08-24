@@ -30,30 +30,40 @@ needing a literal interactive terminal.
 1. **Boot screen** — ASCII logo, fake kernel log, progress bar. Auto-completes
    in ~3s; any key or click skips it.
 2. **Hero** — `$ whoami`, name, typewriter tagline, lede, resume/contact CTAs,
-   stat row, and a glitch-effect profile image.
-3. **Experience** — `cat experience.log`; glass timeline cards from data.
-4. **Projects** — `ls ~/projects`; grid of cards with a hover decrypt/scramble
-   text effect.
-5. **Stack** — `cat tech_stack.json`; grouped skill columns.
-6. **About** — `cat readme.md`; bio panel + `status.log` quick-facts panel.
-7. **Contact** — `./contact --help`; links card.
+   stat row, and a grayscale profile image that decrypts into colour on hover.
+3. **Experience** — `git log ./experience`; a commit graph with deterministic
+   hashes, refs, and expandable commit bodies (newest open by default).
+4. **Projects** — `./run_projects --all`; full-width alternating showcases, each
+   with PERF meters, a looping typed demo terminal, a repo/live link, and a
+   `$ man <project>` button opening the detail overlay.
+5. **Stack** — `cat tech_stack.json`; bento grid of tiles, chips carrying real
+   brand marks (monogram fallback where no mark exists), hover to trace where a
+   technology shipped.
+6. **About** — `cat readme.md`; neofetch panel (ASCII portrait + system info),
+   prose, and a live `status.log`.
+7. **Contact** — `./send-message --interactive`; flag-styled form that posts the
+   message straight to my inbox, plus resume/LinkedIn/GitHub links.
 8. **Footer** — year + "all systems operational".
 
 ## Interaction Inventory
 
 - Boot sequence (skippable)
-- Canvas matrix rain background
-- Generative ambient audio engine + click/hover SFX, mute persisted to
-  `localStorage` (`#sound-toggle`)
+- Canvas matrix rain (rAF ~20fps, DPR-aware, pauses in background tabs)
+- Generative ambient audio engine + click/hover SFX, muted by default, choice
+  persisted to `localStorage` (`#sound-toggle`)
 - GSAP ScrollTrigger reveals + orb parallax
-- 3D pointer tilt on cards
-- Magnetic buttons
+- 3D pointer tilt on cards, magnetic buttons (both via CSS variables)
 - Custom cursor (fine-pointer devices only)
 - Scroll-progress pill that renames itself per section
-  (`init_varun.exe` → `experience.log` → …)
-- IntersectionObserver active-nav highlighting
-- Hover text-scramble ("decrypt") on project cards
-- Hero image glitch burst on hover
+  (`portfolio.exe` → `experience.log` → …), driven by the same deterministic
+  tracker as the nav highlight
+- Hover text-scramble ("decrypt") on project titles
+- Man-page overlay per project: troff header, metrics, chips, SEE ALSO
+  cross-links, `j/k/g/G` pager keys, `esc`/`q` to close, and hash deep links
+  (`#man-<project>`) that survive back/forward
+- Interactive terminal (`Ctrl+K`): `help`, `whoami`, `ls`, `cat`, `man`, `open`,
+  `goto`, `neofetch`, `matrix`, `sound`, `sudo hire-me`, history and tab
+  completion
 
 ## Architecture Notes
 
@@ -61,7 +71,18 @@ needing a literal interactive terminal.
   truth; `scripts/terminal.js` renders every section from it into empty
   containers in `index.html`. Add/edit content there only.
 - **No build.** Static files; GSAP loaded via CDN. `vercel.json` sets
-  `framework: null`.
+  `framework: null` and rewrites the well-known root icon URLs into
+  `assets/icons/`.
+- **Cache-busting.** `terminal.css` and `terminal.js` are linked with `?v=`
+  stamps. Bump them on every meaningful change — browsers heuristically cache
+  long-untouched assets, and a stale stylesheet against new markup renders a
+  site that looks broken for no traceable reason.
+- **Maintenance mode.** `MAINTENANCE_MODE` at the top of `index.html` (default
+  `false`). Set it to `true` and every visitor is redirected to `/soon/` unless
+  they hold the dev flag in `localStorage`.
+- **Contact form.** Posts to a FormSubmit AJAX endpoint that relays to my
+  inbox — no mail client, no server. Failures keep the typed message in the
+  form rather than dropping it.
 - **`/resume`** is the resume-tracking funnel: every resume button links here
   (never directly to the PDF). The page shows a brief terminal-style
   "decrypting" interstitial, loads Vercel Analytics via a queue stub
