@@ -209,4 +209,4 @@ export const contactLinks = [
 
 // Set to your GitHub username to light up the contribution graph in #about.
 // Leave '' to keep the panel hidden.
-export const githubUsername = '';
+export const githubUsername = 'vcro45';
