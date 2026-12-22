@@ -46,6 +46,61 @@ export const experience = [
 
 export const projects = [
   {
+    name: 'Duly',
+    blurb:
+      'iOS App · On the App Store<br>Every class deadline in one calm list. Paste your Canvas calendar link once and the whole term shows up, or scan a syllabus and let the phone find the dates. No account, no server, no tracking.',
+    highlight: 'Swift · SwiftUI · SwiftData · WidgetKit · Vision · Foundation Models',
+    links: [],
+    metrics: [
+      { label: 'scanning', value: '100% on-device', pct: 100 },
+      { label: 'unit tests', value: '350+', pct: 88 },
+    ],
+    session: [
+      { t: 'cmd', text: './duly --connect canvas.ics' },
+      { t: 'muted', text: 'feed link → keychain ··· never logged' },
+      { t: 'ok', text: '● found 23 upcoming deadlines across 4 classes' },
+      { t: 'out', text: 'today      Problem Set 3        11:59 PM' },
+      { t: 'out', text: 'thu        Midterm 1            reminder set 5 days out' },
+      { t: 'cmd', text: './duly --scan syllabus.pdf' },
+      { t: 'muted', text: 'reading page 3 of 9 ··· on this iPhone, nothing uploaded' },
+      { t: 'ok', text: '● 7 deadlines found · waiting for your review' },
+      { t: 'err', text: 'conflict: Essay 2 moved on Canvas, but you edited it' },
+      { t: 'out', text: 'keep mine / use canvas’s ?   you decide, not the sync' },
+    ],
+    docs: {
+      why: 'A student’s deadlines are scattered across Canvas, syllabus PDFs, and course websites. Putting them in a general calendar works, but it buries school in everything else, and most student planners want you to type it all in and keep it up. Duly answers one question when you open it: what’s due next, across all my classes.',
+      thought: 'The list has to be right on day one and still right on day two without you touching it. One wrong date and nobody opens the app again. So most of the design went into sync rules rather than screens: a checkmark is never undone by a sync, an edit you made is never overwritten, and if your instructor changes something you also changed, Duly shows both and asks. If Canvas ever sends back an empty feed, the app keeps the list it has instead of wiping it. Scanning follows the same idea. Anything the model finds is a suggestion until you’ve checked it, and nothing is saved before that.',
+      how: 'Native SwiftUI with no third-party dependencies. A hand-written iCalendar parser reads the Canvas feed, and items are matched by their Canvas ID so a deadline keeps its done state even when an extension changes it. For a syllabus, Vision reads each page and Apple’s on-device Foundation Models pull out the dated deadlines one at a time, so they appear in the list as they’re found. Pages stay in memory and are never written to disk or uploaded. Around that: Home Screen, Lock Screen, and StandBy widgets you can check things off from, a share extension that scans a PDF from any app, and local reminders that group a pile of same-time deadlines into one notification.',
+    },
+  },
+  {
+    name: 'Alongside',
+    blurb:
+      'iOS App · On the App Store<br>A shared study space for each class you take, with the friends taking it with you. Slides, notes, and board photos sit in the lecture they came from, and AI answers cite the exact page. Built by a team of four at UC Davis.',
+    highlight: 'Swift · SwiftUI · Python · Flask · Claude API · App Engine · Firestore · GitHub Actions',
+    links: [{ label: 'app store', href: 'https://apps.apple.com/us/app/alongside-study-partner/id6833727213' }],
+    metrics: [
+      { label: 'status', value: 'v1.1 · App Store', pct: 100 },
+      { label: 'server tests', value: '400+', pct: 88 },
+    ],
+    session: [
+      { t: 'cmd', text: './alongside --import schedule.png' },
+      { t: 'muted', text: 'reading schedule ··· classes appear as they’re found' },
+      { t: 'ok', text: '● 4 classes ready · confirm to add' },
+      { t: 'out', text: 'board photo, 10:24 AM   → filed under Lecture 5' },
+      { t: 'out', text: 'question pinned         → Lecture 5 slides, p. 15' },
+      { t: 'cmd', text: 'ask alongside "why does round robin need a quantum?"' },
+      { t: 'muted', text: 'searching shared pages ··· private notes excluded' },
+      { t: 'ok', text: '● answered once · cites p. 14, p. 15' },
+      { t: 'err', text: 'GET /classes/41520   404   not a member' },
+    ],
+    docs: {
+      why: 'A class ends up in pieces. Slides are on Canvas, notes are on one laptop, board photos are in someone’s camera roll, and the questions are in a group chat. Studying together starts with finding all of it, and every AI tool needs the context explained again. Alongside keeps a class in one place so that work is already done when you sit down to study.',
+      thought: 'This was a team project for ECS 191 at UC Davis, four of us, each owning features end to end from the iOS screen to the endpoint behind it. Mine were the foundation and class spaces, Sign in with Apple and account safety, schedule import, invites, uploads, the lecture timeline, and discussions pinned to a page. The question behind most of them was what the AI is allowed to see. An answer in a discussion is visible to the whole class, so it can only read material the class has shared, never someone’s private notes. It answers when asked, once, with a label and its sources, and it never joins a conversation on its own.',
+      how: 'A SwiftUI app for iPhone and iPad talks to a Flask API on Google App Engine, with records in Firestore and files in Cloud Storage. Uploads go straight from the phone to storage through short-lived signed links, so file bytes never pass through the server. Page text is read on the device, which is what lets an answer point to an exact page. Every Claude call goes through one service that handles structured output, usage limits, and errors, and the API key never reaches the app. A class is identified by its registration number and term, so a friend who already imported the same class lands in your space instead of making a duplicate. GitHub Actions runs the server tests on every pull request.',
+    },
+  },
+  {
     name: 'IPLAuction',
     blurb:
       'Real-Time Multiplayer<br>A live fantasy cricket auction you run with friends. Ten people join a room, take a franchise, and bid against each other in real time — one shared clock, one shared ledger, and a server that decides what actually happened.',
