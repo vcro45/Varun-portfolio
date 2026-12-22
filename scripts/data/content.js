@@ -50,7 +50,7 @@ export const projects = [
     blurb:
       'iOS App · On the App Store<br>Every class deadline in one calm list. Paste your Canvas calendar link once and the whole term shows up, or scan a syllabus and let the phone find the dates. No account, no server, no tracking.',
     highlight: 'Swift · SwiftUI · SwiftData · WidgetKit · Vision · Foundation Models',
-    links: [],
+    links: [{ label: 'app store', href: 'https://apps.apple.com/us/app/duly-know-whats-due/id6839887284' }],
     metrics: [
       { label: 'scanning', value: '100% on-device', pct: 100 },
       { label: 'unit tests', value: '350+', pct: 88 },
