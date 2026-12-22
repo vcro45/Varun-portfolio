@@ -2956,49 +2956,6 @@ body:not(.loading) #term-launch {
   background: var(--green);
 }
 
-/* ===================== CONTRIBUTION GRAPH ===================== */
-.contrib-panel {
-  grid-column: 1 / -1;
-}
-
-.contrib-scroll {
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-}
-
-.contrib-grid {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(7, 10px);
-  gap: 3px;
-  width: max-content;
-}
-
-.cl {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: rgba(0, 255, 65, 0.07);
-}
-
-.cl[data-l="1"] { background: rgba(0, 255, 65, 0.25); }
-.cl[data-l="2"] { background: rgba(0, 255, 65, 0.45); }
-.cl[data-l="3"] { background: rgba(0, 255, 65, 0.7); }
-.cl[data-l="4"] { background: var(--green-bright); box-shadow: 0 0 5px var(--green-glow); }
-
-.contrib-legend {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  margin-top: 0.75rem;
-}
-
-.contrib-legend .cl {
-  display: inline-block;
-}
-
 /* ===================== CONTACT COMMAND FORM ===================== */
 .contact-card {
   align-items: start;

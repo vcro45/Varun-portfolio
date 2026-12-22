@@ -206,7 +206,3 @@ export const contactLinks = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/varunc4545' },
   { label: 'GitHub', href: 'https://github.com/vcro45' },
 ];
-
-// Set to your GitHub username to light up the contribution graph in #about.
-// Leave '' to keep the panel hidden.
-export const githubUsername = '';

@@ -1,5 +1,5 @@
 // Terminal Theme v2 — Matrix Background + GSAP 3D Scroll Animations + Boot Sequence + Sound
-import { experience, projects, techStack, quickFacts, heroStats, contactLinks, githubUsername } from './data/content.js';
+import { experience, projects, techStack, quickFacts, heroStats, contactLinks } from './data/content.js?v=20261220';
 
 const qs = (selector) => document.querySelector(selector);
 const qsa = (selector, root) => Array.from((root || document).querySelectorAll(selector));
@@ -1421,7 +1421,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderQuickFacts();
   renderContactLinks();
   renderNeofetch();
-  renderContrib();
   ManOverlay.init();
   ManOverlay.openFromHash();
   
@@ -1616,27 +1615,6 @@ const renderNeofetch = () => {
   }
 };
 
-// ===================== GITHUB CONTRIBUTIONS =====================
-const renderContrib = async () => {
-  if (!githubUsername) return; // set githubUsername in scripts/data/content.js to enable
-  const panel = qs('#contrib-panel');
-  const grid = qs('#contrib-grid');
-  if (!panel || !grid) return;
-  try {
-    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${githubUsername}?y=last`);
-    if (!res.ok) throw new Error('bad response');
-    const data = await res.json();
-    const days = data.contributions || [];
-    if (!days.length) return;
-    grid.innerHTML = days
-      .map((d) => `<span class="cl" data-l="${d.level}" title="${d.date}: ${d.count} contributions"></span>`)
-      .join('');
-    panel.hidden = false;
-  } catch (e) {
-    /* API unreachable — panel stays hidden, never shows fake data */
-  }
-};
-
 // ===================== CONTACT COMMAND FORM =====================
 const initContactForm = () => {
   const form = qs('#contact-form');
@@ -1791,7 +1769,7 @@ const TerminalApp = {
         break;
       case 'cat':
         if (arg.startsWith('about')) {
-          const paras = qsa('#about .panel:not(.neofetch-panel):not(.contrib-panel) .body-text');
+          const paras = qsa('#about .panel:not(.neofetch-panel) .body-text');
           this.print(paras.map((p) => p.textContent.trim().replace(/\s+/g, ' ')).join('\n\n'));
         } else if (arg.startsWith('experience')) {
           experience.forEach((x) => this.print(`${x.timeframe} — ${x.role} @ ${x.org}`));
