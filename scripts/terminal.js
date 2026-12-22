@@ -1,5 +1,5 @@
 // Terminal Theme v2 — Matrix Background + GSAP 3D Scroll Animations + Boot Sequence + Sound
-import { experience, projects, techStack, quickFacts, heroStats, contactLinks } from './data/content.js?v=20261220';
+import { experience, projects, techStack, quickFacts, heroStats, contactLinks } from './data/content.js?v=20261222';
 
 const qs = (selector) => document.querySelector(selector);
 const qsa = (selector, root) => Array.from((root || document).querySelectorAll(selector));
