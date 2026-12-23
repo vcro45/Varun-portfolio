@@ -30,7 +30,7 @@ needing a literal interactive terminal.
 1. **Boot screen** — ASCII logo, fake kernel log, progress bar. Auto-completes
    in ~3s; any key or click skips it.
 2. **Hero** — `$ whoami`, name, typewriter tagline, lede, resume/contact CTAs,
-   stat row, and a grayscale profile image that decrypts into colour on hover.
+   stat row, and a grayscale profile image that glitches into colour on hover.
 3. **Experience** — `git log ./experience`; a commit graph with deterministic
    hashes, refs, and expandable commit bodies (newest open by default).
 4. **Projects** — `./run_projects --all`; full-width alternating showcases, each

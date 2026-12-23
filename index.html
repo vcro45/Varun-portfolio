@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles/terminal.css?v=20261222" />
+    <link rel="stylesheet" href="./styles/terminal.css?v=20261223" />
     <!-- GSAP for smooth animations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -201,20 +201,12 @@
           <div class="hero-meta" id="hero-stats"></div>
         </div>
         
-        <!-- Hero Image: 3D depth tilt + screen color bleed -->
+        <!-- Hero Image: black & white, glitches into colour on hover (CSS only) -->
         <div class="hero-image-container">
           <div class="hero-image-wrapper">
-            <div class="hero-image-depth"></div>
-            <div class="hero-image-glitch">
-              <img src="./assets/images/vprofile.jpg" alt="Varun" class="hero-image" />
-              <div class="hero-image-reveal"></div>
-              <div class="glitch-layer glitch-r"></div>
-              <div class="glitch-layer glitch-g"></div>
-              <div class="glitch-layer glitch-b"></div>
-              <div class="hero-image-sheen"></div>
-            </div>
-            <div class="hero-image-particles"></div>
-            <div class="hero-image-scanlines"></div>
+            <img src="./assets/images/vprofile.jpg" alt="Varun" class="hero-image" />
+            <div class="hero-image-slice slice-a"></div>
+            <div class="hero-image-slice slice-b"></div>
           </div>
           <p class="image-label">&gt; profile.png</p>
         </div>
@@ -316,7 +308,7 @@
       </footer>
     </main>
 
-    <script type="module" src="./scripts/terminal.js?v=20261222"></script>
+    <script type="module" src="./scripts/terminal.js?v=20261223"></script>
     <!-- Vercel Speed Insights -->
     <script>
       window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
