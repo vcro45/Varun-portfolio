@@ -1,5 +1,5 @@
 // Terminal Theme v2 — Matrix Background + GSAP 3D Scroll Animations + Boot Sequence + Sound
-import { experience, projects, techStack, quickFacts, heroStats, contactLinks } from './data/content.js?v=20261222';
+import { experience, projects, techStack, quickFacts, heroStats, contactLinks } from './data/content.js?v=20261223';
 
 const qs = (selector) => document.querySelector(selector);
 const qsa = (selector, root) => Array.from((root || document).querySelectorAll(selector));
@@ -1445,80 +1445,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   }, 100);
 });
 
-// ===================== HERO IMAGE: 3D DEPTH TILT + GLITCH-DECRYPT =====================
+// ===================== HERO IMAGE =====================
+// The glitch itself is CSS (.hero-image-wrapper:hover); this only adds the blip.
 const initHeroImage = () => {
   const wrapper = qs('.hero-image-wrapper');
-  const glitch = qs('.hero-image-glitch');
-  const depth = qs('.hero-image-depth');
-  if (!wrapper || !glitch) return;
-
-  const reduced = REDUCED_MOTION;
-  let live = false;
-  let raf = null;
-  let decryptT = null;
-  let targetRx = 0, targetRy = 0; // target rotation (deg)
-  let rx = 0, ry = 0;             // eased rotation (deg)
-
-  const tick = () => {
-    rx += (targetRx - rx) * 0.14;
-    ry += (targetRy - ry) * 0.14;
-    glitch.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-    glitch.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-    if (depth) {
-      // Parallax: the soft echo drifts opposite the tilt for real depth.
-      depth.style.transform =
-        `translate(${(-ry * 1.4).toFixed(2)}px, ${(rx * 1.4).toFixed(2)}px) scale(1.06)`;
-    }
-    const settled = Math.abs(targetRx - rx) < 0.02 && Math.abs(targetRy - ry) < 0.02;
-    if (!settled || live) {
-      raf = requestAnimationFrame(tick);
-    } else {
-      glitch.style.setProperty('--rx', '0deg');
-      glitch.style.setProperty('--ry', '0deg');
-      raf = null;
-    }
-  };
-  const run = () => { if (!raf) raf = requestAnimationFrame(tick); };
-
-  wrapper.addEventListener('mousemove', (e) => {
-    if (reduced) return;
-    const r = wrapper.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    targetRy = -px * 24;
-    targetRx = py * 20;
-    glitch.style.setProperty('--mx', `${(px + 0.5) * 100}%`);
-    glitch.style.setProperty('--my', `${(py + 0.5) * 100}%`);
-    run();
-  });
-
-  wrapper.addEventListener('mouseenter', () => {
-    live = true;
-    wrapper.classList.add('live');
-
-    // Tagline-style glitch: micro-shake + magenta/cyan ghosts, then colour.
-    glitch.classList.add('glitching');
-    setTimeout(() => glitch.classList.remove('glitching'), 320);
-    SoundSystem.playClick();
-
-    clearTimeout(decryptT);
-    decryptT = setTimeout(() => {
-      wrapper.classList.add('decrypting');
-    }, 0);
-
-    run();
-  });
-
-  wrapper.addEventListener('mouseleave', () => {
-    live = false;
-    clearTimeout(decryptT);
-    wrapper.classList.remove('live');
-    wrapper.classList.remove('decrypting');
-    glitch.classList.remove('glitching');
-    targetRx = 0;
-    targetRy = 0;
-    run();
-  });
+  if (!wrapper) return;
+  wrapper.addEventListener('mouseenter', () => SoundSystem.playClick());
 };
 
 // ===================== NEOFETCH PANEL =====================
